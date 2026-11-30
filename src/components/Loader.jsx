@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
-import bgWallImg from '../assets/bg_wall.png';
-import mgTreeImg from '../assets/mg_tree.png';
-import mgHologramImg from '../assets/mg_hologram.png';
-import mgShelfImg from '../assets/mg_shelf.png';
-import fgDeskImg from '../assets/fg_desk.png';
-import fgParticlesImg from '../assets/fg_particles.png';
+import bgVillageImg from '../assets/naruto_bg_village.jpg';
+import mgToriiImg from '../assets/naruto_mg_torii.jpg';
+import mgLeavesImg from '../assets/naruto_mg_leaf_currents.jpg';
+import fgHeadbandImg from '../assets/naruto_fg_headband.jpg';
+import cardFoxtailImg from '../assets/naruto_card_foxtail.jpg';
+import itachiEndImg from '../assets/itachi_stand_end.jpg';
 
 export default function Loader({ onComplete }) {
   const [progress, setProgress] = useState(0);
@@ -16,12 +16,12 @@ export default function Loader({ onComplete }) {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(onComplete, 1200); // 1.2s for massive zoom animation
+          setTimeout(onComplete, 450);
           return 100;
         }
-        return Math.min(100, prev + Math.floor(Math.random() * 5) + 2);
+        return Math.min(100, prev + 25);
       });
-    }, 250); // Slowed down to increase animation duration
+    }, 120);
 
     return () => clearInterval(interval);
   }, [onComplete]);
@@ -30,28 +30,26 @@ export default function Loader({ onComplete }) {
     <motion.div
       initial={{ scale: 1, opacity: 1 }}
       animate={{
-        scale: progress === 100 ? 50 : 1, // Massive Zoom-in at 100%
+        scale: progress === 100 ? 12 : 1,
         opacity: progress === 100 ? 0 : 1
       }}
-      transition={{ duration: 1.2, ease: 'easeInOut' }}
+      transition={{ duration: 0.45, ease: 'easeInOut' }}
       style={{
         position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
-        background: '#020202', zIndex: 9999, display: 'flex',
+        background: '#050507', zIndex: 9999, display: 'flex',
         flexDirection: 'column', alignItems: 'center', justifyContent: 'center'
       }}
     >
       <div className="cube-scene">
         <div className="cube">
-          <div className="cube-face front" style={{ backgroundImage: `url(${bgWallImg})` }}></div>
-          <div className="cube-face back" style={{ backgroundImage: `url(${mgTreeImg})` }}></div>
-          <div className="cube-face right" style={{ backgroundImage: `url(${mgHologramImg})` }}></div>
-          <div className="cube-face left" style={{ backgroundImage: `url(${mgShelfImg})` }}></div>
-          <div className="cube-face top" style={{ backgroundImage: `url(${fgDeskImg})` }}></div>
-          <div className="cube-face bottom" style={{ backgroundImage: `url(${fgParticlesImg})` }}></div>
+          <div className="cube-face front" style={{ backgroundImage: `url(${fgHeadbandImg})` }}></div>
+          <div className="cube-face back" style={{ backgroundImage: `url(${mgLeavesImg})` }}></div>
+          <div className="cube-face right" style={{ backgroundImage: `url(${bgVillageImg})` }}></div>
+          <div className="cube-face left" style={{ backgroundImage: `url(${mgToriiImg})` }}></div>
+          <div className="cube-face top" style={{ backgroundImage: `url(${cardFoxtailImg})` }}></div>
+          <div className="cube-face bottom" style={{ backgroundImage: `url(${itachiEndImg})` }}></div>
         </div>
       </div>
-
-      {/* User requested ONLY the cube to be shown */}
     </motion.div>
   );
 }

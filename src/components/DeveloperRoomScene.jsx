@@ -3,19 +3,27 @@ import { useFrame, useLoader } from '@react-three/fiber';
 import { ScrollControls, Scroll, useScroll, Html, Billboard } from '@react-three/drei';
 import { EffectComposer, DepthOfField, Bloom, Noise } from '@react-three/postprocessing';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { ExternalLink, Globe, Smartphone, Sparkles, Code2, Copy, Check, Filter, Layers, Database, Cpu, Terminal as TerminalIcon } from 'lucide-react';
+import { playHoverSound, playClickSound, playSuccessSound } from '../utils/audioFx';
 import * as THREE from 'three';
 
-import bgWallImg from '../assets/bg_wall.png';
-import mgTreeImg from '../assets/mg_tree.png';
-import mgHologramImg from '../assets/mg_hologram.png';
-import mgShelfImg from '../assets/mg_shelf.png';
-import fgDeskImg from '../assets/fg_desk.png';
-import fgParticlesImg from '../assets/fg_particles.png';
-import nameLogoImg from '../assets/name_logo.png';
+const GithubIcon = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+    <path d="M9 18c-4.51 2-5-2-7-2" />
+  </svg>
+);
+
+import bgVillageImg from '../assets/naruto_bg_village.jpg';
+import mgToriiImg from '../assets/naruto_mg_torii.jpg';
+import mgLeavesImg from '../assets/naruto_mg_leaves.jpg';
+import mgLeafCurrentsImg from '../assets/naruto_mg_leaf_currents.jpg';
+import fgHeadbandImg from '../assets/naruto_fg_headband.jpg';
+import itachiStandImg from '../assets/itachi_stand_end.jpg';
 
 // System Decode Text Effect
 const DecodeText = ({ text, className, delay = 0 }) => {
-  const [displayText, setDisplayText] = useState('');
+  const [displayText, setDisplayText] = useState(text);
   const [hasAnimated, setHasAnimated] = useState(false);
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*';
 
@@ -32,8 +40,6 @@ const DecodeText = ({ text, className, delay = 0 }) => {
         }).join('')
       );
       if (iterations >= text.length) clearInterval(interval);
-      
-      // Speed up decode dramatically for long texts (max ~15 frames to decode completely)
       iterations += Math.max(1, text.length / 15);
     }, 30);
   };
@@ -42,208 +48,229 @@ const DecodeText = ({ text, className, delay = 0 }) => {
     <motion.span
       className={className}
       onViewportEnter={() => setTimeout(startDecode, delay)}
-      viewport={{ once: true, amount: 0.8 }}
+      viewport={{ once: true, amount: 0.25 }}
     >
       {displayText}
     </motion.span>
   );
 };
 
-// Constellation Timeline Component (Aries & Experience)
-const ConstellationTimeline = ({ nodes, pathData, starCoords, height = '400px' }) => {
-  return (
-    <div style={{ position: 'relative', width: '100%', height: height, marginTop: '2rem' }}>
-      <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', overflow: 'visible', zIndex: -1 }}>
-        <motion.path
-          d={pathData}
-          stroke="var(--color-sys-blue)"
-          strokeWidth="0.5"
-          fill="transparent"
-          initial={{ pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          transition={{ duration: 2, ease: "easeInOut" }}
-          style={{ filter: 'drop-shadow(0 0 5px var(--color-sys-blue))' }}
-        />
-
-      </svg>
-      {nodes.map((node, i) => (
-        <motion.div key={`text-${i}`}
-          initial={{ opacity: 0, x: -10 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5 + i * 0.4 }}
-          style={{
-            position: 'absolute',
-            left: `${starCoords[i].x}%`,
-            top: `${starCoords[i].y}%`,
-            color: '#fff',
-            textShadow: '0 5px 10px rgba(0,0,0,1), 0 0 15px rgba(0,0,0,0.8)',
-            minWidth: '280px',
-            pointerEvents: 'auto',
-            transform: 'translate(-10px, -10px)', /* Center the star on the line */
-            zIndex: 20
-          }}
-        >
-          {/* The Star Shape */}
-          <div style={{
-            width: '20px', height: '20px',
-            background: '#00f0ff',
-            clipPath: 'polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%)',
-            boxShadow: '0 0 20px #00f0ff',
-            position: 'absolute',
-            top: '0', left: '0',
-            zIndex: 20
-          }} />
-
-          <div style={{ paddingLeft: '35px' }}>
-            <strong style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', letterSpacing: '1px', textTransform: 'uppercase' }}>
-              <DecodeText text={node.label} />
-            </strong>
-            <br />
-            <span style={{ color: '#00f0ff', fontSize: '1.05rem', fontFamily: 'monospace', whiteSpace: 'pre-wrap', textShadow: '0 2px 4px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.8)' }}>
-              <DecodeText text={node.sub} delay={200} />
-            </span>
-          </div>
-        </motion.div>
-      ))}
-    </div>
-  );
-};
-
-// 1. The 10-Layer Epic Shadow Monarch Diorama
+// 1. Minimalist Naruto 3D Parallax Diorama (Real Atmospheric Images, Transparent, Continuous 3D Motion)
 function StorybookDiorama() {
-  const [bgTex, treeTex, holoTex, shelfTex, deskTex, partTex] = useLoader(THREE.TextureLoader, [bgWallImg, mgTreeImg, mgHologramImg, mgShelfImg, fgDeskImg, fgParticlesImg]);
+  const [villageTex, toriiTex, leavesTex, leafCurrentsTex, headbandTex, itachiStandTex] = useLoader(THREE.TextureLoader, [
+    bgVillageImg,
+    mgToriiImg,
+    mgLeavesImg,
+    mgLeafCurrentsImg,
+    fgHeadbandImg,
+    itachiStandImg
+  ]);
 
-  [bgTex, treeTex, holoTex, shelfTex, deskTex, partTex].forEach(tex => {
+  [villageTex, toriiTex, leavesTex, leafCurrentsTex, headbandTex, itachiStandTex].forEach(tex => {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.generateMipmaps = false;
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
   });
 
-  const scroll = useScroll();
-  const [fgSeed, setFgSeed] = React.useState(0);
-  const fgShuffled = React.useRef(false);
+  // Soft radial alpha mask so every floating 3D image plane has feathered transparent edges
+  const radialAlphaMap = React.useMemo(() => {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.14, size / 2, size / 2, size * 0.5);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.65, '#999999');
+    grad.addColorStop(1, '#000000');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return tex;
+  }, []);
 
-  // Invisibly shuffle foreground layers ONLY when they are completely behind the camera
-  useFrame(() => {
+  const scroll = useScroll();
+  const villageRef = useRef();
+  const toriiRef = useRef();
+  const leafCurrentsRef = useRef();
+  const headbandRef = useRef();
+  const leavesNearRef = useRef();
+  const itachiStandRef = useRef();
+  const itachiMatRef = useRef();
+  const swirlAngleRef = useRef(0);
+
+  useFrame(({ clock }, delta) => {
+    const t = clock.getElapsedTime();
     const o = scroll.offset;
-    
-    // Camera is deep in the scene (Z is negative). Foreground layers are behind us.
-    if (o > 0.6 && !fgShuffled.current) {
-      setFgSeed(Math.random());
-      fgShuffled.current = true;
-    } else if (o < 0.4 && fgShuffled.current) {
-      fgShuffled.current = false;
+    const scrollVel = Math.abs(scroll.delta || 0);
+    swirlAngleRef.current += delta * (0.18 + scrollVel * 18);
+
+    if (villageRef.current) {
+      villageRef.current.position.x = 8 + Math.sin(t * 0.08) * 5;
+      villageRef.current.position.y = 2 + Math.cos(t * 0.07) * 3;
+      villageRef.current.position.z = -105 + o * 10;
+      villageRef.current.rotation.z = Math.sin(t * 0.05) * 0.015;
+    }
+
+    if (toriiRef.current) {
+      toriiRef.current.position.x = -22 + Math.sin(t * 0.12 + 0.8) * 6;
+      toriiRef.current.position.y = -4 + Math.cos(t * 0.1) * 4;
+      toriiRef.current.position.z = -72 + Math.sin(t * 0.14) * 5 + o * 14;
+      toriiRef.current.rotation.y = 0.08 + Math.sin(t * 0.1) * 0.08;
+    }
+
+    // Swirl leaves dynamically around on each scroll + continuous wind orbit
+    if (leafCurrentsRef.current) {
+      const swirl1 = swirlAngleRef.current + o * Math.PI * 3.5;
+      leafCurrentsRef.current.position.x = Math.cos(swirl1) * 22;
+      leafCurrentsRef.current.position.y = Math.sin(swirl1) * 14;
+      leafCurrentsRef.current.position.z = -50 + Math.cos(t * 0.2 + o * 6) * 8 + o * 16;
+      leafCurrentsRef.current.rotation.z = swirl1 * 0.45;
+      leafCurrentsRef.current.rotation.y = Math.sin(o * Math.PI * 2 + t * 0.2) * 0.25;
+    }
+
+    if (headbandRef.current) {
+      headbandRef.current.position.x = 24 + Math.cos(t * 0.18 + 1.2) * 5;
+      headbandRef.current.position.y = -2 + Math.sin(t * 0.16 + 0.4) * 4;
+      headbandRef.current.position.z = -28 + Math.sin(t * 0.2) * 4 + o * 12;
+      headbandRef.current.rotation.y = -0.18 + Math.sin(t * 0.15) * 0.12;
+      headbandRef.current.rotation.z = Math.cos(t * 0.12) * 0.05;
+    }
+
+    if (leavesNearRef.current) {
+      const swirl2 = -swirlAngleRef.current * 1.25 - o * Math.PI * 4.5;
+      leavesNearRef.current.position.x = Math.sin(swirl2) * 18;
+      leavesNearRef.current.position.y = Math.cos(swirl2) * 11;
+      leavesNearRef.current.position.z = 10 + Math.sin(t * 0.28 + o * 8) * 6 - o * 6;
+      leavesNearRef.current.rotation.z = swirl2 * 0.55;
+      leavesNearRef.current.rotation.x = Math.cos(o * Math.PI * 2 + t * 0.25) * 0.18;
+    }
+
+    if (itachiStandRef.current && itachiMatRef.current) {
+      const endReveal = THREE.MathUtils.clamp((o - 0.72) / 0.2, 0, 1);
+      itachiStandRef.current.position.x = 34 + Math.sin(t * 0.1) * 2;
+      itachiStandRef.current.position.y = 4 + Math.cos(t * 0.09) * 1.5;
+      itachiStandRef.current.position.z = -18 + endReveal * 8;
+      itachiMatRef.current.opacity = endReveal * 0.72;
     }
   });
 
-  // Calculate shuffled X offsets based on seeds
-  const fgOffset = fgSeed * 40 - 20; // Random X shift for foreground
-
   return (
     <group>
-      {/* L0: Background Wall (Z=-100). Scaled massively to prevent visible edges at extreme angles. */}
-      <mesh position={[0, 0, -100]}>
-        <planeGeometry args={[900, 504]} />
-        <meshBasicMaterial map={bgTex} depthWrite={false} color="#999999" />
+      {/* Layer 0: Calm Moonlit Shinobi Village Mist */}
+      <mesh ref={villageRef} position={[8, 2, -105]}>
+        <planeGeometry args={[760, 428]} />
+        <meshBasicMaterial
+          map={villageTex}
+          alphaMap={radialAlphaMap}
+          transparent={true}
+          opacity={0.44}
+          depthWrite={false}
+          color="#e2e8f0"
+        />
       </mesh>
 
-      {/* L1: Secondary Mist / Background Overlay (Z=-80) */}
-      <mesh position={[0, -20, -80]}>
-        <planeGeometry args={[600, 450]} />
-        <meshBasicMaterial map={partTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.3} color="#777777" />
+      {/* Layer 1: Sage Torii Gate & Lanterns in Mist */}
+      <mesh ref={toriiRef} position={[22, -4, -68]}>
+        <planeGeometry args={[260, 146]} />
+        <meshBasicMaterial
+          map={toriiTex}
+          alphaMap={radialAlphaMap}
+          blending={THREE.AdditiveBlending}
+          transparent={true}
+          depthWrite={false}
+          opacity={0.4}
+          color="#fde68a"
+        />
       </mesh>
 
-      {/* L2: Distant Left Pillar (Z=-70) */}
-      <mesh position={[-40, -10, -70]}>
-        <planeGeometry args={[100, 100]} />
-        <meshBasicMaterial map={shelfTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.4} color="#aaaaaa" />
+      {/* Layer 2: Abundant Swirling Hidden Leaf Currents */}
+      <mesh ref={leafCurrentsRef} position={[0, 2, -50]}>
+        <planeGeometry args={[260, 146]} />
+        <meshBasicMaterial
+          map={leafCurrentsTex}
+          alphaMap={radialAlphaMap}
+          blending={THREE.AdditiveBlending}
+          transparent={true}
+          depthWrite={false}
+          opacity={0.42}
+          color="#fbbf24"
+        />
       </mesh>
 
-      {/* L3: Experience Tree / Main Statue (Z=-60). Offset Right. */}
-      <mesh position={[25, 0, -60]}>
-        <planeGeometry args={[120, 120]} />
-        <meshBasicMaterial map={treeTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.4} color="#aaaaaa" />
+      {/* Layer 3: Scratched Hidden Leaf Shinobi Headband */}
+      <mesh ref={headbandRef} position={[24, -2, -28]}>
+        <planeGeometry args={[86, 48]} />
+        <meshBasicMaterial
+          map={headbandTex}
+          alphaMap={radialAlphaMap}
+          blending={THREE.AdditiveBlending}
+          transparent={true}
+          depthWrite={false}
+          opacity={0.45}
+          color="#f1f5f9"
+        />
       </mesh>
 
-      {/* L4: Distant Magic Runes (Z=-50). Offset Left. */}
-      <mesh position={[-30, 20, -50]}>
-        <planeGeometry args={[100, 100]} />
-        <meshBasicMaterial map={holoTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.2} color="#777777" />
+      {/* Layer 4: Near Drifting Leaf Wind */}
+      <mesh ref={leavesNearRef} position={[0, 0, 10]}>
+        <planeGeometry args={[125, 70]} />
+        <meshBasicMaterial
+          map={leavesTex}
+          alphaMap={radialAlphaMap}
+          blending={THREE.AdditiveBlending}
+          transparent={true}
+          depthWrite={false}
+          opacity={0.28}
+          color="#fcd34d"
+        />
       </mesh>
 
-      {/* L5: About Me Pillar (Z=-40). Offset Left. */}
-      <mesh position={[-25, 0, -40]}>
-        <planeGeometry args={[120, 120]} />
-        <meshBasicMaterial map={shelfTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.4} color="#aaaaaa" />
-      </mesh>
-
-      {/* L6: Ground Aura Extradition (Z=-30) */}
-      <mesh position={[0, -20, -30]}>
-        <planeGeometry args={[200, 200]} />
-        <meshBasicMaterial map={deskTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.3} color="#888888" />
-      </mesh>
-
-      {/* L7: Skills Hologram (Z=-20). Offset Right. */}
-      <mesh position={[25 + fgOffset, 5, -20]}>
-        <planeGeometry args={[120, 120]} />
-        <meshBasicMaterial map={holoTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.4} color="#888888" />
-      </mesh>
-
-      {/* L8: Right Foreground Statue (Z=-10). Offset Right */}
-      <mesh position={[40 - fgOffset, -15, -10]}>
-        <planeGeometry args={[100, 100]} />
-        <meshBasicMaterial map={treeTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.5} color="#bbbbbb" />
-      </mesh>
-
-      {/* L9: Intro Desk / Ground Source (Z=0). Center. */}
-      <mesh position={[0 + fgOffset * 0.5, -10, 0]}>
-        <planeGeometry args={[100, 100]} />
-        <meshBasicMaterial map={deskTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.6} color="#cccccc" />
-      </mesh>
-
-      {/* L10: Foreground Particles (Z=20). */}
-      <mesh position={[0, 0, 20]}>
-        <planeGeometry args={[100, 100]} />
-        <meshBasicMaterial map={partTex} blending={THREE.AdditiveBlending} transparent={true} depthWrite={false} opacity={0.2} color="#777777" />
+      {/* Layer 5: End-of-Journey Standing Itachi Silhouette on Spire */}
+      <mesh ref={itachiStandRef} position={[34, 4, -18]}>
+        <planeGeometry args={[110, 62]} />
+        <meshBasicMaterial
+          ref={itachiMatRef}
+          map={itachiStandTex}
+          alphaMap={radialAlphaMap}
+          blending={THREE.AdditiveBlending}
+          transparent={true}
+          depthWrite={false}
+          opacity={0}
+          color="#f8fafc"
+        />
       </mesh>
     </group>
   );
 }
 
-// 2. The 3D Camera Controller (6 Sequential Anchors)
+// 2. The 3D Camera Controller (6 Deterministic Sequential Anchors)
 function CameraController() {
   const scroll = useScroll();
   const vec = new THREE.Vector3();
   const currentLookAt = new THREE.Vector3(0, 0, -80);
 
-  // Procedurally generate highly dramatic cinematic flight paths
-  const { 
+  const {
     pIntro, pProjects, pSkills, pAbout, pExperience, pContact,
-    tIntro, tProjects, tSkills, tAbout, tExperience, tContact 
-  } = React.useMemo(() => {
-    // Helper to generate a random number within a range
-    const r = (min, max) => Math.random() * (max - min) + min;
+    tIntro, tProjects, tSkills, tAbout, tExperience, tContact
+  } = React.useMemo(() => ({
+    pIntro: new THREE.Vector3(-2, 2, 42),
+    pProjects: new THREE.Vector3(14, 1, 10),
+    pSkills: new THREE.Vector3(-14, 6, -5),
+    pAbout: new THREE.Vector3(2, -6, -24),
+    pExperience: new THREE.Vector3(14, 10, -42),
+    pContact: new THREE.Vector3(0, 8, 58),
 
-    return {
-      // Camera Positions (P) - Gentle sweeps to preserve 2D diorama illusion
-      // Lock Z to safe midpoints between planes to prevent clipping/blurry textures
-      pIntro: new THREE.Vector3(r(-5, 5), r(0, 5), 45), 
-      pProjects: new THREE.Vector3(r(10, 20), r(-5, 5), 10), 
-      pSkills: new THREE.Vector3(r(-20, -10), r(5, 10), -5), 
-      pAbout: new THREE.Vector3(r(-5, 5), r(-10, -5), -25), 
-      pExperience: new THREE.Vector3(r(10, 20), r(10, 15), -45), 
-      pContact: new THREE.Vector3(r(-5, 5), r(10, 15), 65), 
-
-      // Camera Look-At Targets (T) - Subtle angle variations
-      tIntro: new THREE.Vector3(0, 0, -10),
-      tProjects: new THREE.Vector3(r(-5, 0), r(0, 5), -15),
-      tSkills: new THREE.Vector3(r(0, 5), r(-5, 0), -25),
-      tAbout: new THREE.Vector3(0, r(5, 10), -45),
-      tExperience: new THREE.Vector3(r(-10, 0), r(-10, -5), -60),
-      tContact: new THREE.Vector3(0, 0, -30)
-    };
-  }, []);
+    tIntro: new THREE.Vector3(0, 0, -10),
+    tProjects: new THREE.Vector3(-2, 2, -15),
+    tSkills: new THREE.Vector3(2, -2, -25),
+    tAbout: new THREE.Vector3(0, 6, -45),
+    tExperience: new THREE.Vector3(-4, -6, -60),
+    tContact: new THREE.Vector3(0, 0, -30)
+  }), []);
 
   useFrame((state) => {
     const offset = scroll.offset;
@@ -320,6 +347,7 @@ function CameraController() {
 
 function NavListener() {
   const scroll = useScroll();
+  const lastDispatchedOffset = useRef(-1);
 
   useEffect(() => {
     const handleNavClick = (e) => {
@@ -333,9 +361,10 @@ function NavListener() {
     return () => window.removeEventListener('nav-click', handleNavClick);
   }, [scroll]);
 
-  // Dispatch current scroll offset to window for the VerticalNavigation component
+  // Dispatch scroll-update only when offset changes meaningfully
   useFrame(() => {
-    if (scroll) {
+    if (scroll && Math.abs(scroll.offset - lastDispatchedOffset.current) > 0.008) {
+      lastDispatchedOffset.current = scroll.offset;
       window.dispatchEvent(new CustomEvent('scroll-update', { detail: { offset: scroll.offset } }));
     }
   });
@@ -343,24 +372,164 @@ function NavListener() {
   return null;
 }
 function Overlays({ isMobile }) {
+  const [projectFilter, setProjectFilter] = useState('all');
+  const [projectIndex, setProjectIndex] = useState(0);
+  const [expIndex, setExpIndex] = useState(0);
+  const [emailCopied, setEmailCopied] = useState(false);
+
+  const handleCopyEmail = (e) => {
+    e.preventDefault();
+    navigator.clipboard.writeText('kiranlalk123@gmail.com');
+    setEmailCopied(true);
+    playSuccessSound();
+    setTimeout(() => setEmailCopied(false), 2500);
+  };
+
   const sections = [
-    // Intro
+    // 0: Mission Briefing (Hero)
     { offset: 0.0, align: isMobile ? 'center' : 'flex-start', textAlign: isMobile ? 'center' : 'left' }, 
-    // Projects
+    // 1: Deployed Systems (Vercel & Mobile Matrix)
     { offset: 0.25, align: isMobile ? 'center' : 'flex-end', textAlign: isMobile ? 'center' : 'right' },
-    // Skills
+    // 2: Engineering Matrix (Skills)
     { offset: 0.45, align: 'center', textAlign: 'center' }, 
-    // Education
+    // 3: Academic Foundations (Origins)
     { offset: 0.65, align: isMobile ? 'center' : 'flex-start', textAlign: isMobile ? 'center' : 'left' }, 
-    // Experience
+    // 4: Field Operations (Experience Chronology)
     { offset: 0.80, align: isMobile ? 'center' : 'flex-end', textAlign: isMobile ? 'center' : 'right' }, 
-    // Contact
+    // 5: Quantum Link (Contact)
     { offset: 0.92, align: 'center', textAlign: 'center' }, 
   ];
 
+  const portfolioProjects = [
+    {
+      id: "cloudnet",
+      type: "vercel",
+      title: "CloudNet — Weather AI Platform",
+      category: "Meteorological Intelligence & IMD Doppler Ingestion",
+      pipeline: "Raw Radar Telemetry ➔ Multi-Source Normalization ➔ Real-Time Vector Rendering ➔ Vercel Edge",
+      desc: "Full-scale national IMD weather monitoring and AI verification platform. Ingests raw Doppler radar sweeps, processes atmospheric velocity streams, and renders interactive spatial weather visualizations in sub-second edge runtime.",
+      tags: ["TypeScript", "Next.js 14", "Weather Doppler APIs", "AI Ingestion", "Vercel Edge"],
+      liveUrl: "https://cloudnet-eight.vercel.app",
+      githubUrl: "https://github.com/Lalkiranlal/cloudnet",
+      isLive: true,
+      stats: "60fps WebGL Radar • Sub-second Edge Latency"
+    },
+    {
+      id: "ices",
+      type: "vercel",
+      title: "ICES — Coastal & Marine Intelligence",
+      category: "Geospatial Environmental Monitoring",
+      pipeline: "Ocean Sensor Feeds ➔ Python FastAPI Microservices ➔ PostgreSQL/PLpgSQL ➔ Geospatial Mapbox UI",
+      desc: "Comprehensive coastal monitoring platform. Engineered with modular Python FastAPI services, robust PostgreSQL/PLpgSQL geospatial queries, and a high-performance TypeScript dashboard for marine researchers.",
+      tags: ["TypeScript", "Python", "FastAPI", "PostgreSQL/PLpgSQL", "Mapbox", "Vercel"],
+      liveUrl: "https://ices-frontend.vercel.app",
+      githubUrl: "https://github.com/Lalkiranlal/ICES-Frontend",
+      isLive: true,
+      stats: "Microservice Architecture • Geospatial Indexing"
+    },
+    {
+      id: "job-hunter",
+      type: "vercel",
+      title: "JOB-HUNTER — AI Career Intelligence",
+      category: "Automated Pipeline & Scoring Engine",
+      pipeline: "Multi-Source Job Feeds ➔ Python NLP Parsing ➔ Compatibility Scoring Engine ➔ Web UI",
+      desc: "Intelligent job discovery and automated career tracking engine. Automatically crawls, parses job specifications with Python, and evaluates resume compatibility scoring in real time.",
+      tags: ["Python", "NLP Extraction", "Analytics", "Automation", "Vercel"],
+      liveUrl: "https://job-hunter-one-swart.vercel.app",
+      githubUrl: "https://github.com/Lalkiranlal/JOB-HUNTER",
+      isLive: true,
+      stats: "Automated Tracking • Real-Time Match Score"
+    },
+    {
+      id: "macfilebridge",
+      type: "vercel",
+      title: "MacFileBridge — Ecosystem Bridge",
+      category: "Local Network & P2P Streaming Protocol",
+      pipeline: "LAN Discovery ➔ Chunked P2P WebSockets ➔ macOS Sandbox Bridge",
+      desc: "High-speed local network and peer-to-peer file transfer system tailored for macOS. Implements chunked binary streaming over WebSockets for rapid cross-device synchronization.",
+      tags: ["JavaScript", "Node.js", "P2P WebSockets", "macOS Utility", "Vercel"],
+      liveUrl: "https://mac-file-bridge.vercel.app",
+      githubUrl: "https://github.com/Lalkiranlal/MacFileBridge",
+      isLive: true,
+      stats: "Zero-Cloud Local Transfer • Low Latency P2P"
+    },
+    {
+      id: "rapidor",
+      type: "mobile",
+      title: "Rapidor — Enterprise Commerce Suite",
+      category: "Offline-First Mobile Architecture & ERP Sync",
+      pipeline: "Offline Write Transactions ➔ Local Hive DB ➔ AutoSync Mutex Queue ➔ SAP / Tally ERP Sync",
+      desc: "High-concurrency offline-first B2B sales automation engine. Engineered robust local storage with Hive and AutoSync reconciliation queues that seamlessly sync field transactions with SAP and Tally backends.",
+      tags: ["Flutter", "Dart", "Hive DB", "Offline-First", "ERP APIs", "AutoSync"],
+      githubUrl: "https://github.com/Lalkiranlal",
+      isLive: false,
+      stats: "100k+ Offline Mutations • 99.9% Sync Accuracy"
+    },
+    {
+      id: "attendee",
+      type: "mobile",
+      title: "Attendee — Workforce Management",
+      category: "Mobile-First Field SFA & GPS Telemetry",
+      pipeline: "GPS Geofence Triggers ➔ Node.js API ➔ MongoDB Aggregations ➔ Automated Reporting",
+      desc: "Mobile-first attendance tracking system for distributed field staff. Built with GPS geofencing triggers, live check-ins, administrative reporting dashboard, and automated Excel exports.",
+      tags: ["Flutter", "Dart", "Node.js", "MongoDB", "GPS Geofencing"],
+      githubUrl: "https://github.com/Lalkiranlal/Attendee",
+      isLive: false,
+      stats: "Geofenced Check-in • Real-time Attendance"
+    }
+  ];
+
+  const filteredProjects = portfolioProjects.filter(p => {
+    if (projectFilter === 'all') return true;
+    if (projectFilter === 'vercel') return p.type === 'vercel';
+    if (projectFilter === 'mobile') return p.type === 'mobile';
+    return true;
+  });
+
+  const safeProjectIndex = Math.min(projectIndex, Math.max(0, filteredProjects.length - 1));
+  const activeProject = filteredProjects[safeProjectIndex];
+
+  const fieldExperiences = [
+    {
+      title: 'Freelance Full-Stack & Mobile Developer',
+      badge: 'June 2024 – Present',
+      company: 'Upwork & Independent Client Deployments',
+      bullets: [
+        'Shipped 4 production cloud platforms on Vercel (CloudNet, ICES, JOB-HUNTER, MacFileBridge) and 2 mobile clients.',
+        'Engineered end-to-end full-stack architectures connecting Next.js frontends to Python microservices and PostgreSQL backends.',
+        'Configured automated Vercel edge deployment pipelines with sub-second response times and high availability.'
+      ],
+      tags: ['TypeScript', 'Next.js', 'Python', 'PostgreSQL', 'Flutter', 'Vercel']
+    },
+    {
+      title: 'Software Developer Intern',
+      badge: 'Mar 2024 – May 2024',
+      company: 'AcelrTech',
+      bullets: [
+        'Contributed core feature modules to enterprise Flutter sales automation applications used by field personnel.',
+        'Diagnosed and resolved 200+ issues related to UI rendering performance, API integration, and native Android/iOS builds.',
+        'Implemented clean architecture patterns separating domain business logic from presentation widgets.'
+      ],
+      tags: ['Flutter', 'Dart', 'CleanArchitecture', 'Android', 'iOS']
+    },
+    {
+      title: 'Enterprise Mobile Systems Developer',
+      badge: '2022 – 2024',
+      company: 'Rapidor / Lifeex India / Rofabs',
+      bullets: [
+        'Architected offline-first B2B sales automation engines processing 100k+ offline mutations with local Hive DB.',
+        'Engineered AutoSync conflict resolution pipelines syncing local transactions with enterprise SAP and Tally ERP backends.',
+        'Optimized memory allocation and widget rendering to guarantee 60fps scrolling on resource-constrained Android devices.'
+      ],
+      tags: ['Flutter', 'OfflineFirst', 'HiveDB', 'SAP_ERP', 'Tally']
+    }
+  ];
+
+  const activeExperience = fieldExperiences[expIndex];
+
   const getContainerStyle = (index) => ({
     position: 'absolute',
-    top: `${sections[index].offset * 1100}vh`, // Exact scroll position: offset * (pages - 1) * 100vh
+    top: `${sections[index].offset * 1100}vh`,
     left: 0,
     width: '100vw',
     height: '100vh',
@@ -368,7 +537,7 @@ function Overlays({ isMobile }) {
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: sections[index].align,
-    padding: isMobile ? '0 5vw' : '0 10vw',
+    padding: isMobile ? '0 4vw' : '0 8vw',
     zIndex: 10,
     pointerEvents: 'none',
     textAlign: sections[index].textAlign,
@@ -376,17 +545,17 @@ function Overlays({ isMobile }) {
 
   const variantsLeft = {
     hidden: { opacity: 0, x: -50 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.8, staggerChildren: 0.2 } },
+    visible: { opacity: 1, x: 0, transition: { duration: 0.8, staggerChildren: 0.15 } },
   };
 
   const variantsRight = {
     hidden: { opacity: 0, x: 50 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.8, staggerChildren: 0.2 } },
+    visible: { opacity: 1, x: 0, transition: { duration: 0.8, staggerChildren: 0.15 } },
   };
 
   const variantsCenter = {
     hidden: { opacity: 0, y: 50 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.8, staggerChildren: 0.2 } },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.8, staggerChildren: 0.15 } },
   };
 
   const itemVariants = {
@@ -394,138 +563,397 @@ function Overlays({ isMobile }) {
     visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
   };
 
-  const barVariants = {
-    hidden: { width: 0 },
-    visible: (width) => ({
-      width: width,
-      transition: { duration: 1.2, delay: 0.5, ease: 'easeOut' }
-    }),
-  };
-
   return (
     <Scroll html style={{ width: '100vw' }}>
-      {/* 1. Intro (Left) */}
+      {/* 1. Mission Briefing (Hero) */}
       <motion.div className="system-section" style={getContainerStyle(0)} variants={variantsLeft} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }}>
-        <div style={{ maxWidth: '700px' }}>
+        <div style={{ maxWidth: '720px' }}>
           <motion.h1 className="system-header" variants={itemVariants}><DecodeText text="Kiran Lal K" /></motion.h1>
+          
           <motion.div className="system-content-block" style={{ pointerEvents: 'auto' }} variants={itemVariants}>
-            <h2 className="system-title"><DecodeText text="Flutter Developer" delay={100} /></h2>
-            <div className="system-subtitle"><DecodeText text="Class: Mobile Engineer | Lvl: 24" delay={200} /></div>
+            <h2 className="system-title"><DecodeText text="Data Systems & Mobile Engineer" delay={100} /></h2>
+            <div className="system-subtitle"><DecodeText text="Full-Stack Cloud Platforms · Offline-First Mobile Architectures" delay={200} /></div>
             <p className="system-body">
-              With nearly 2 years of experience building scalable enterprise mobile applications. Experienced in developing cross-platform apps using Flutter, REST APIs, and Firebase. Strong background in offline-first architecture, B2B commerce platforms, and sales force automation tools.
+              Specialized in engineering robust cloud applications and high-concurrency mobile systems that perform reliably under real-world network constraints. Built national weather radar ingestion platforms deployed on Vercel, environmental geospatial systems in Python/PostgreSQL, and offline-first mobile commerce engines in Flutter processing 100k+ mutations with SAP ERP sync.
             </p>
+
+            <div style={{ display: 'flex', gap: '12px', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+              <a 
+                href="#projects" 
+                onClick={() => {
+                  playClickSound();
+                  window.dispatchEvent(new CustomEvent('nav-click', { detail: { offset: 0.25 } }));
+                }}
+                className="btn-vercel-live"
+                onMouseEnter={playHoverSound}
+              >
+                <Sparkles size={14} />
+                <span>Explore Deployed Matrix</span>
+              </a>
+              <button 
+                onClick={handleCopyEmail}
+                className="btn-github-code"
+                onMouseEnter={playHoverSound}
+                style={{ cursor: 'pointer' }}
+              >
+                {emailCopied ? <Check size={14} color="#fbbf24" /> : <Copy size={14} />}
+                <span>{emailCopied ? "kiranlalk123@gmail.com Copied!" : "Quick Copy Email"}</span>
+              </button>
+            </div>
           </motion.div>
         </div>
       </motion.div>
 
-      {/* 2. Projects (Right) */}
+      {/* 2. Deployed Systems Matrix (Vercel & Mobile) */}
       <motion.div className="system-section" style={getContainerStyle(1)} variants={variantsRight} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.2 }}>
-        <div style={{ maxWidth: '700px' }}>
-          <motion.h1 className="system-header right-align" style={{ alignSelf: 'flex-end' }} variants={itemVariants}><DecodeText text="Active Quests" /></motion.h1>
-
-          <motion.div className="system-content-block right-align" style={{ pointerEvents: 'auto' }} variants={itemVariants}>
-            <h2 className="system-title"><DecodeText text="Rapidor Enterprise Sales Platform" delay={100} /></h2>
-            <div className="system-subtitle"><DecodeText text="B2B Commerce & SFA" delay={200} /></div>
-            <p className="system-body">
-              Developed features for smart catalogue management, fast order creation, and price updates. Implemented offline order creation with AutoSync to synchronize orders when connectivity returns. Built modules for offer management, product performance tracking, and communication. Integrated ERP systems including SAP, Tally, and QuickBooks.
-            </p>
+        <div style={{ maxWidth: '820px', width: '100%' }}>
+          <motion.div style={{ display: 'flex', justifyContent: isMobile ? 'center' : 'flex-end', alignItems: 'center', gap: '16px', flexWrap: 'wrap', marginBottom: '1rem' }} variants={itemVariants}>
+            <h1 className="system-header right-align" style={{ margin: 0 }}><DecodeText text="Deployed Matrix" /></h1>
           </motion.div>
 
-          <motion.div className="system-content-block right-align" style={{ pointerEvents: 'auto' }} variants={itemVariants}>
-            <h2 className="system-title"><DecodeText text="PlaceOrder – B2B Marketplace" delay={100} /></h2>
-            <div className="system-subtitle"><DecodeText text="ONDC Integrated Platform" delay={200} /></div>
-            <p className="system-body">
-              Contributed to a B2B marketplace enabling businesses to buy and sell products digitally. Implemented product browsing, order placement, and backend API integrations.
-            </p>
-          </motion.div>
+          {/* Interactive Project Filter Tabs */}
+          <div className="project-filter-bar" style={{ pointerEvents: 'auto' }}>
+            <button 
+              className={`filter-tab-btn ${projectFilter === 'all' ? 'active' : ''}`}
+              onClick={() => { playClickSound(); setProjectFilter('all'); setProjectIndex(0); }}
+              onMouseEnter={playHoverSound}
+            >
+              ALL PLATFORMS ({portfolioProjects.length})
+            </button>
+            <button 
+              className={`filter-tab-btn ${projectFilter === 'vercel' ? 'active' : ''}`}
+              onClick={() => { playClickSound(); setProjectFilter('vercel'); setProjectIndex(0); }}
+              onMouseEnter={playHoverSound}
+            >
+              VERCEL HOSTED (4)
+            </button>
+            <button 
+              className={`filter-tab-btn ${projectFilter === 'mobile' ? 'active' : ''}`}
+              onClick={() => { playClickSound(); setProjectFilter('mobile'); setProjectIndex(0); }}
+              onMouseEnter={playHoverSound}
+            >
+              MOBILE & SFA (2)
+            </button>
+          </div>
 
-          <motion.div className="system-content-block right-align" style={{ pointerEvents: 'auto' }} variants={itemVariants}>
-            <h2 className="system-title"><DecodeText text="Ezy Reports – Lifeex India" delay={100} /></h2>
-            <div className="system-subtitle"><DecodeText text="Medical Sales Reporter" delay={200} /></div>
-            <p className="system-body">
-              Developed reporting application for medical sales representatives. Implemented doctor visit tracking, order reports, and activity logging.
-            </p>
-          </motion.div>
+          <div className="projects-scroll-box">
+            {activeProject && (
+              <motion.div 
+                key={activeProject.id} 
+                className="project-card-cyber" 
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28 }}
+                style={{ textAlign: 'left' }}
+                onMouseEnter={playHoverSound}
+              >
+                <div className="project-card-header">
+                  <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 'var(--text-xl)', fontWeight: 700, letterSpacing: '0.04em', lineHeight: 1.25, color: '#ffffff' }}>
+                    {activeProject.title}
+                  </h3>
+                  {activeProject.isLive ? (
+                    <div className="project-live-indicator">
+                      <span className="pulse-dot" />
+                      <span>LIVE ON VERCEL EDGE</span>
+                    </div>
+                  ) : (
+                    <div className="project-sfa-indicator">
+                      <Smartphone size={12} />
+                      <span>OFFLINE-FIRST ENGINE</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="system-subtitle" style={{ margin: '0.2rem 0 0.5rem 0', color: 'var(--color-sys-blue)' }}>
+                  {activeProject.category}
+                </div>
+
+                {/* Architecture Pipeline Pill */}
+                <div className="pipeline-flow-box">
+                  <span style={{ color: '#fbbf24', fontWeight: 600 }}>DATA FLOW: </span>
+                  <span>{activeProject.pipeline}</span>
+                </div>
+
+                <p className="system-body" style={{ fontSize: '0.92rem', margin: '0.6rem 0', lineHeight: 1.5 }}>
+                  {activeProject.desc}
+                </p>
+
+                <div className="project-stat-badge">
+                  <span>✦ {activeProject.stats}</span>
+                </div>
+
+                <div className="project-tech-tags">
+                  {activeProject.tags.map((tag) => (
+                    <span key={tag} className="tech-tag">#{tag}</span>
+                  ))}
+                </div>
+
+                <div className="project-action-bar">
+                  {activeProject.liveUrl && (
+                    <a 
+                      href={activeProject.liveUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="btn-vercel-live"
+                      onClick={playClickSound}
+                      onMouseEnter={playHoverSound}
+                    >
+                      <Globe size={14} />
+                      <span>Launch Live Platform</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
+                  {activeProject.githubUrl && (
+                    <a 
+                      href={activeProject.githubUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="btn-github-code"
+                      onClick={playClickSound}
+                      onMouseEnter={playHoverSound}
+                    >
+                      <GithubIcon size={14} />
+                      <span>Inspect Repository</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </div>
+
+          {filteredProjects.length > 1 && (
+            <div className="deck-pager-bar" style={{ justifyContent: isMobile ? 'center' : 'flex-end' }}>
+              <button
+                className="deck-pager-btn"
+                onClick={() => {
+                  playClickSound();
+                  setProjectIndex((prev) => (prev - 1 + filteredProjects.length) % filteredProjects.length);
+                }}
+              >
+                ‹ Prev
+              </button>
+              <span className="deck-pager-count">
+                {String(safeProjectIndex + 1).padStart(2, '0')} / {String(filteredProjects.length).padStart(2, '0')}
+              </span>
+              <button
+                className="deck-pager-btn"
+                onClick={() => {
+                  playClickSound();
+                  setProjectIndex((prev) => (prev + 1) % filteredProjects.length);
+                }}
+              >
+                Next ›
+              </button>
+            </div>
+          )}
         </div>
       </motion.div>
 
-      {/* 3. Skills (Center) */}
+      {/* 3. Engineering Matrix (Skills) */}
       <motion.div className="system-section" style={{ ...getContainerStyle(2), alignItems: 'center' }} variants={variantsCenter} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }}>
-        <motion.h1 className="system-header" style={{ textAlign: 'center' }} variants={itemVariants}><DecodeText text="Abilities" /></motion.h1>
-        <motion.div className="system-content-block" style={{ pointerEvents: 'auto', width: '100%', borderLeft: 'none', background: 'rgba(3, 8, 20, 0.85)', padding: isMobile ? '20px' : '40px', borderRadius: '4px' }} variants={itemVariants}>
+        <motion.h1 className="system-header" style={{ textAlign: 'center' }} variants={itemVariants}><DecodeText text="Engineering Matrix" /></motion.h1>
+        <motion.div className="system-content-block" style={{ pointerEvents: 'auto', width: '100%', maxWidth: '980px', borderLeft: 'none', background: 'rgba(3, 8, 20, 0.90)', padding: isMobile ? '16px' : '30px', borderRadius: '12px', border: '1px solid rgba(0, 229, 255, 0.25)', backdropFilter: 'blur(16px)' }} variants={itemVariants}>
           <div className="skills-grid">
-            <div className="skill-item">
-              <span className="skill-label">Languages</span>
-              <span className="skill-value">Dart, Swift, Java, Python</span>
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Code2 size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">Languages & Core</span>
+              </div>
+              <span className="skill-value">TypeScript, JavaScript, Dart, Python, Java, SQL, Swift</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '95%' }} /></div>
             </div>
-            <div className="skill-item">
-              <span className="skill-label">Frameworks</span>
-              <span className="skill-value">Flutter, UIKit, SwiftUI (Basic)</span>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Globe size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">Cloud & Web Platforms</span>
+              </div>
+              <span className="skill-value">Next.js 14, React, Node.js, Vercel Edge, FastAPI, Tailwind</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '92%' }} /></div>
             </div>
-            <div className="skill-item">
-              <span className="skill-label">Mobile Dev</span>
-              <span className="skill-value">REST API, JSON, Offline Storage, Push Notifications</span>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Smartphone size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">Mobile Engineering</span>
+              </div>
+              <span className="skill-value">Flutter, iOS/SwiftUI, Android, Hive, Geofencing, SQLite</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '96%' }} /></div>
             </div>
-            <div className="skill-item">
-              <span className="skill-label">State Mgmt</span>
-              <span className="skill-value">Provider, Riverpod</span>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Layers size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">State & System Arch</span>
+              </div>
+              <span className="skill-value">Riverpod, Provider, Clean Architecture, AutoSync, Microservices</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '92%' }} /></div>
             </div>
-            <div className="skill-item">
-              <span className="skill-label">Backend & DB</span>
-              <span className="skill-value">Firebase Auth/Firestore, SQLite, ObjectBox, CoreData</span>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Database size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">Databases & Storage</span>
+              </div>
+              <span className="skill-value">PostgreSQL/PLpgSQL, MongoDB, Firebase Firestore, SQLite</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '88%' }} /></div>
             </div>
-            <div className="skill-item">
-              <span className="skill-label">Tools & Patterns</span>
-              <span className="skill-value">Git, Android Studio, Xcode, MVC, MVVM</span>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Cpu size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">DevOps & Tooling</span>
+              </div>
+              <span className="skill-value">Git, Docker, Vercel CI/CD, Xcode, Android Studio, Postman</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '90%' }} /></div>
             </div>
           </div>
         </motion.div>
       </motion.div>
 
-      {/* 4. Education (Left) */}
+      {/* 4. Academic Foundations (Origins) */}
       <motion.div className="system-section" style={getContainerStyle(3)} variants={variantsLeft} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }}>
-        <div style={{ maxWidth: '700px', width: '100%' }}>
-          <motion.h1 className="system-header" variants={itemVariants}><DecodeText text="Origins" /></motion.h1>
-          <ConstellationTimeline
-            nodes={[
-              { label: "10th Standard", sub: "VMHSS School, Palakkad" },
-              { label: "Higher Secondary", sub: "GBHSS, Palakkad" },
-              { label: "Bachelor's in CS", sub: "University of Calicut | 2019-2021" },
-              { label: "Master's in Mobile Dev", sub: "CUSAT | 2022-2024" }
-            ]}
-            pathData={isMobile ? "M 10 10 L 20 40 L 10 65 L 20 95" : "M 30 10 L 10 40 L 50 65 L 70 95"}
-            starCoords={isMobile 
-              ? [{ x: 10, y: 10 }, { x: 20, y: 40 }, { x: 10, y: 65 }, { x: 20, y: 95 }]
-              : [{ x: 30, y: 10 }, { x: 10, y: 40 }, { x: 50, y: 65 }, { x: 70, y: 95 }]}
-            height={isMobile ? "400px" : "600px"}
-          />
+        <div style={{ maxWidth: '780px', width: '100%' }}>
+          <motion.h1 className="system-header" variants={itemVariants}><DecodeText text="Academic Foundations" /></motion.h1>
+          <div className="experience-deck" style={{ pointerEvents: 'auto' }}>
+            <motion.div className="experience-card" variants={itemVariants} onMouseEnter={playHoverSound}>
+              <div className="exp-card-header">
+                <h3 className="exp-title">Master of Computer Applications (MCA) — Mobile Applications</h3>
+                <span className="exp-badge">2022 – 2024</span>
+              </div>
+              <div className="exp-company">Cochin University of Science and Technology (CUSAT)</div>
+              <p className="exp-desc">
+                Specialized in Advanced Mobile Architecture, Cross-Platform Frameworks, Distributed Systems, and Cloud-Native Database Design.
+              </p>
+            </motion.div>
+
+            <motion.div className="experience-card" variants={itemVariants} onMouseEnter={playHoverSound}>
+              <div className="exp-card-header">
+                <h3 className="exp-title">Bachelor of Science in Computer Science</h3>
+                <span className="exp-badge">2019 – 2021</span>
+              </div>
+              <div className="exp-company">University of Calicut</div>
+              <p className="exp-desc">
+                Rigorous foundations in Data Structures & Algorithms, Object-Oriented Software Engineering, Database Management Systems, and Network Protocols.
+              </p>
+            </motion.div>
+          </div>
         </div>
       </motion.div>
 
-      {/* 5. Experience (Right) */}
+      {/* 5. Field Operations (Experience Chronology) */}
       <motion.div className="system-section" style={getContainerStyle(4)} variants={variantsRight} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }}>
-        <div style={{ maxWidth: '700px', width: '100%' }}>
-          <motion.h1 className="system-header right-align" style={{ alignSelf: 'flex-end' }} variants={itemVariants}><DecodeText text="Guild History" /></motion.h1>
-          <ConstellationTimeline
-            nodes={[
-              { label: "Freelance Flutter Dev", sub: "Upwork | June 2024 – Present\nDesigned and shipped full-stack mobile applications with Firebase integration." },
-              { label: "Software Developer Intern", sub: "AcelrTech | Mar 2024 – May 2024\nContributed to production Flutter applications used by enterprise sales teams.\nResolved 200+ issues related to UI rendering, API integration, and mobile builds." }
-            ]}
-            pathData={isMobile ? "M 15 20 L 25 80" : "M 80 20 L 20 80"}
-            starCoords={isMobile 
-              ? [{ x: 15, y: 20 }, { x: 25, y: 80 }]
-              : [{ x: 80, y: 20 }, { x: 20, y: 80 }]}
-            height={isMobile ? "300px" : "500px"}
-          />
+        <div style={{ maxWidth: '820px', width: '100%' }}>
+          <motion.h1 className="system-header right-align" style={{ alignSelf: 'flex-end' }} variants={itemVariants}><DecodeText text="Field Operations" /></motion.h1>
+          
+          <div className="experience-deck" style={{ pointerEvents: 'auto' }}>
+            <motion.div
+              key={activeExperience.title}
+              className="experience-card"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28 }}
+              onMouseEnter={playHoverSound}
+            >
+              <div className="exp-card-header">
+                <h3 className="exp-title">{activeExperience.title}</h3>
+                <span className="exp-badge">{activeExperience.badge}</span>
+              </div>
+              <div className="exp-company">{activeExperience.company}</div>
+              <ul className="exp-bullet-list">
+                {activeExperience.bullets.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+              <div className="exp-tags-row">
+                {activeExperience.tags.map((tag) => (
+                  <span key={tag} className="tech-tag">#{tag}</span>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          <div className="deck-pager-bar" style={{ justifyContent: isMobile ? 'center' : 'flex-end' }}>
+            <button
+              className="deck-pager-btn"
+              onClick={() => {
+                playClickSound();
+                setExpIndex((prev) => (prev - 1 + fieldExperiences.length) % fieldExperiences.length);
+              }}
+            >
+              ‹ Prev
+            </button>
+            <span className="deck-pager-count">
+              {String(expIndex + 1).padStart(2, '0')} / {String(fieldExperiences.length).padStart(2, '0')}
+            </span>
+            <button
+              className="deck-pager-btn"
+              onClick={() => {
+                playClickSound();
+                setExpIndex((prev) => (prev + 1) % fieldExperiences.length);
+              }}
+            >
+              Next ›
+            </button>
+          </div>
         </div>
       </motion.div>
 
-      {/* 6. Contact (Center) */}
+      {/* 6. Quantum Link (Contact) */}
       <motion.div className="system-section" style={{ ...getContainerStyle(5), alignItems: 'center' }} variants={variantsCenter} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.8 }}>
-        <motion.h1 className="system-header" style={{ textAlign: 'center' }} variants={itemVariants}><DecodeText text="System Link" /></motion.h1>
-        <motion.div className="system-content-block" style={{ pointerEvents: 'auto', display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '20px', borderLeft: 'none', background: 'rgba(3, 8, 20, 0.85)', padding: isMobile ? '20px' : '40px', borderRadius: '4px' }} variants={itemVariants}>
-          <a href="mailto:kiranlalk123@gmail.com" className="sys-btn">Email Connection</a>
-          <a href="https://linkedin.com/in/kiranlalk" target="_blank" rel="noreferrer" className="sys-btn">LinkedIn Portal</a>
+        <motion.h1 className="system-header" style={{ textAlign: 'center' }} variants={itemVariants}><DecodeText text="Quantum Link" /></motion.h1>
+        <motion.div className="system-content-block" style={{ pointerEvents: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px', borderLeft: 'none', background: 'rgba(3, 8, 20, 0.90)', padding: isMobile ? '24px 20px' : '40px 60px', borderRadius: '12px', border: '1px solid rgba(0, 229, 255, 0.25)', backdropFilter: 'blur(16px)', maxWidth: '720px' }} variants={itemVariants}>
+          <p className="system-body" style={{ textAlign: 'center', margin: 0 }}>
+            Looking for a proven engineer to build data-intensive web platforms on Vercel or resilient offline-first mobile applications? Let's initialize a direct connection.
+          </p>
+
+          <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '16px', width: '100%', justifyContent: 'center' }}>
+            <button 
+              onClick={handleCopyEmail} 
+              className="sys-btn"
+              onMouseEnter={playHoverSound}
+              style={{ cursor: 'pointer' }}
+            >
+              {emailCopied ? <Check size={16} color="#fbbf24" /> : <Copy size={16} />}
+              <span>{emailCopied ? "kiranlalk123@gmail.com Copied!" : "Copy Email Address"}</span>
+            </button>
+            <a 
+              href="mailto:kiranlalk123@gmail.com" 
+              className="sys-btn"
+              onClick={playClickSound}
+              onMouseEnter={playHoverSound}
+            >
+              <span>Transmit Direct Email</span>
+              <ExternalLink size={16} />
+            </a>
+          </div>
+
+          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '8px' }}>
+            <a 
+              href="https://linkedin.com/in/kiranlalk" 
+              target="_blank" 
+              rel="noreferrer" 
+              className="btn-github-code"
+              onClick={playClickSound}
+              onMouseEnter={playHoverSound}
+            >
+              <span>LinkedIn Profile</span>
+              <ExternalLink size={14} />
+            </a>
+            <a 
+              href="https://github.com/Lalkiranlal" 
+              target="_blank" 
+              rel="noreferrer" 
+              className="btn-github-code"
+              onClick={playClickSound}
+              onMouseEnter={playHoverSound}
+            >
+              <GithubIcon size={16} />
+              <span>GitHub Repositories</span>
+              <ExternalLink size={14} />
+            </a>
+          </div>
         </motion.div>
       </motion.div>
     </Scroll>

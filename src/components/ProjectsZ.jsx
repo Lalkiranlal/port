@@ -4,23 +4,23 @@ import { motion, useTransform, useMotionValue, useSpring } from 'framer-motion';
 const projects = [
   {
     id: 1,
-    title: "Rapidor B2B Commerce",
-    desc: "Offline-first mobile commerce architecture. AutoSync engine handling millions of offline mutations.",
-    badge: "3",
-    color: "var(--color-sunfire-orange)"
+    title: "CloudNet — Weather AI",
+    desc: "National IMD weather monitoring, multi-source ingestion & AI verification platform deployed on Vercel.",
+    badge: "LIVE",
+    color: "#00e5ff"
   },
   {
     id: 2,
-    title: "Shadow Logistics Hub",
-    desc: "Real-time fleet tracking system with WebSockets and extreme high-frequency state updates.",
-    badge: "9+",
-    color: "var(--color-mural-red)"
+    title: "ICES Coastal Platform",
+    desc: "Full-stack environmental intelligence with Python microservices and PostgreSQL/PLpgSQL DB.",
+    badge: "LIVE",
+    color: "#7a63ff"
   },
   {
     id: 3,
-    title: "Neural Engine Dashboard",
-    desc: "Data-heavy analytics rendering at 60fps natively across Android and iOS using Flutter.",
-    badge: "!",
+    title: "Rapidor Enterprise Suite",
+    desc: "High-concurrency offline-first B2B sales automation engine with AutoSync and ERP integrations.",
+    badge: "SFA",
     color: "#ffbd2e"
   }
 ];

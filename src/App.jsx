@@ -2,20 +2,22 @@ import React, { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import Loader from './components/Loader';
 import DeveloperRoomScene from './components/DeveloperRoomScene';
+import TopHud from './components/TopHud';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, Code, Zap, BookOpen, Briefcase, Mail } from 'lucide-react';
+import { playHoverSound, playClickSound } from './utils/audioFx';
 
 function VerticalNavigation({ isMobile }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
   const sections = [
-    { label: 'Summary', offset: 0.0, icon: <User size={isMobile ? 22 : 16} /> },
-    { label: 'Projects', offset: 0.25, icon: <Code size={isMobile ? 22 : 16} /> },
-    { label: 'Skills', offset: 0.45, icon: <Zap size={isMobile ? 22 : 16} /> },
-    { label: 'Education', offset: 0.65, icon: <BookOpen size={isMobile ? 22 : 16} /> },
-    { label: 'Experience', offset: 0.80, icon: <Briefcase size={isMobile ? 22 : 16} /> },
-    { label: 'Contact', offset: 0.92, icon: <Mail size={isMobile ? 22 : 16} /> }
+    { label: 'Summary', offset: 0.0, icon: <User size={isMobile ? 20 : 16} />, id: '01' },
+    { label: 'Projects', offset: 0.25, icon: <Code size={isMobile ? 20 : 16} />, id: '02' },
+    { label: 'Skills', offset: 0.45, icon: <Zap size={isMobile ? 20 : 16} />, id: '03' },
+    { label: 'Education', offset: 0.65, icon: <BookOpen size={isMobile ? 20 : 16} />, id: '04' },
+    { label: 'Experience', offset: 0.80, icon: <Briefcase size={isMobile ? 20 : 16} />, id: '05' },
+    { label: 'Contact', offset: 0.92, icon: <Mail size={isMobile ? 20 : 16} />, id: '06' }
   ];
 
   React.useEffect(() => {
@@ -37,6 +39,7 @@ function VerticalNavigation({ isMobile }) {
   }, []);
 
   const handleNav = (targetOffset, idx) => {
+    playClickSound();
     setActiveIndex(idx);
     window.dispatchEvent(new CustomEvent('nav-click', { detail: { offset: targetOffset } }));
   };
@@ -171,6 +174,7 @@ function App() {
     <>
       {loading && <Loader onComplete={() => setLoading(false)} />}
       <div style={{ width: '100vw', height: '100vh', background: '#020202', overflow: 'hidden', position: 'relative' }}>
+        {!loading && <TopHud isMobile={isMobile} />}
         {!loading && <VerticalNavigation isMobile={isMobile} />}
         <Canvas
           camera={{ position: [0, 10, 40], fov: isMobile ? 105 : 95 }}

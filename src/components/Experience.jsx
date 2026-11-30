@@ -4,31 +4,33 @@ import { generateOrganicHairPaths } from '../utils/hairGenerator';
 
 const experiences = [
   {
-    role: "Senior Mobile Hunter",
-    company: "Rapidor",
-    period: "January 2024 - Present",
+    role: "Freelance Full-Stack & Mobile Developer",
+    company: "Upwork & Independent Clients",
+    period: "June 2024 - Present",
     points: [
-      "Architected offline-first B2B commerce app with Hive and custom AutoSync engine.",
-      "Rebuilt legacy Xamarin application in Flutter, improving maintainability.",
-      "Integrated secure API interactions with ERP systems (SAP, Tally, QuickBooks)."
+      "Architected and deployed full-stack cloud applications hosted on Vercel with modern TypeScript & Python backends.",
+      "Designed and shipped production-ready Flutter mobile applications with Firebase Authentication and Firestore.",
+      "Developed high-performance UI components, REST APIs, and automated CI/CD pipelines."
     ]
   },
   {
-    role: "SDE 1 (Flutter)",
-    company: "Lifeex India",
-    period: "March 2023 - November 2023",
+    role: "Software Developer Intern",
+    company: "AcelrTech",
+    period: "March 2024 - May 2024",
     points: [
-      "Spearheaded development of EzyReports, an internal reporting tool for medical sales.",
-      "Streamlined doctor visit logs and activity tracking into a responsive Flutter interface."
+      "Contributed to production Flutter applications utilized by enterprise sales teams.",
+      "Resolved 200+ issues related to UI rendering, state management, API integration, and mobile build pipelines.",
+      "Optimized offline data synchronization speed and UI responsiveness."
     ]
   },
   {
-    role: "SDE 1 (Flutter)",
-    company: "Rofabs",
-    period: "March 2022 - January 2023",
+    role: "Enterprise Mobile Systems Developer",
+    company: "Rapidor / Lifeex India / Rofabs",
+    period: "2022 - 2024",
     points: [
-      "Led full lifecycle development of Flutter projects from concept through deployment.",
-      "Collaborated with cross-functional teams to deliver performant mobile solutions."
+      "Engineered offline-first B2B sales automation apps with custom AutoSync data engines.",
+      "Integrated mission-critical ERP systems including SAP, Tally, and QuickBooks.",
+      "Built reporting suites for medical sales representatives with activity tracking and Excel data export."
     ]
   }
 ];

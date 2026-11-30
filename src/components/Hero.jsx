@@ -93,11 +93,11 @@ export default function Hero({ bootComplete }) {
         <h1 className="deity-heading">Kiran Lal K</h1>
         
         <h3 style={{ color: 'var(--color-sunfire-orange)', margin: '1rem 0 2rem 0', fontSize: '1.8rem', fontFamily: 'var(--font-heading)', textTransform: 'uppercase', letterSpacing: '2px' }}>
-          Shadow Architect & Mobile Hunter
+          Full-Stack & Mobile Architect
         </h3>
         
         <p style={{ fontSize: '1.2rem', lineHeight: '1.8', marginBottom: '3rem', color: 'var(--color-text-main)' }}>
-          I forge highly scalable enterprise applications using the dark arts of offline-first architecture. Fusing intense performance with striking aesthetics to build system-level mobile experiences that dominate the B2B commerce landscape.
+          Forging next-generation full-stack platforms and scalable enterprise mobile applications. Specialist in TypeScript, Next.js, Python, Flutter, cloud microservices, and offline-first architectures.
         </p>
         
         <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
