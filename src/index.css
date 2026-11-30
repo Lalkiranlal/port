@@ -901,9 +901,35 @@ section {
 
 .skill-level-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--color-sys-blue), #8a2be2);
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
   border-radius: 2px;
-  box-shadow: 0 0 8px var(--color-sys-blue);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+}
+
+/* Unique Generated Naruto Artwork per Engineering Matrix Card */
+.skills-grid .skill-item-card:nth-child(1)::after {
+  background-image: url('./assets/naruto_fg_headband.jpg');
+  background-position: center;
+}
+.skills-grid .skill-item-card:nth-child(2)::after {
+  background-image: url('./assets/naruto_bg_village.jpg');
+  background-position: center;
+}
+.skills-grid .skill-item-card:nth-child(3)::after {
+  background-image: url('./assets/naruto_mg_leaf_currents.jpg');
+  background-position: center;
+}
+.skills-grid .skill-item-card:nth-child(4)::after {
+  background-image: url('./assets/naruto_mg_torii.jpg');
+  background-position: center;
+}
+.skills-grid .skill-item-card:nth-child(5)::after {
+  background-image: url('./assets/naruto_card_foxtail.jpg');
+  background-position: right bottom;
+}
+.skills-grid .skill-item-card:nth-child(6)::after {
+  background-image: url('./assets/itachi_stand_end.jpg');
+  background-position: center;
 }
 
 /* Minimalist Button */

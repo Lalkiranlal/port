@@ -753,7 +753,7 @@ function Overlays({ isMobile }) {
       {/* 3. Engineering Matrix (Skills) */}
       <motion.div className="system-section" style={{ ...getContainerStyle(2), alignItems: 'center' }} variants={variantsCenter} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }}>
         <motion.h1 className="system-header" style={{ textAlign: 'center' }} variants={itemVariants}><DecodeText text="Engineering Matrix" /></motion.h1>
-        <motion.div className="system-content-block" style={{ pointerEvents: 'auto', width: '100%', maxWidth: '980px', borderLeft: 'none', background: 'rgba(3, 8, 20, 0.90)', padding: isMobile ? '16px' : '30px', borderRadius: '12px', border: '1px solid rgba(0, 229, 255, 0.25)', backdropFilter: 'blur(16px)' }} variants={itemVariants}>
+        <motion.div className="system-content-block" style={{ pointerEvents: 'auto', width: '100%', maxWidth: '980px', borderLeft: 'none', background: 'transparent', padding: isMobile ? '8px' : '16px', border: 'none' }} variants={itemVariants}>
           <div className="skills-grid">
             <div className="skill-item-card" onMouseEnter={playHoverSound}>
               <div className="skill-card-top">
@@ -903,7 +903,7 @@ function Overlays({ isMobile }) {
       {/* 6. Quantum Link (Contact) */}
       <motion.div className="system-section" style={{ ...getContainerStyle(5), alignItems: 'center' }} variants={variantsCenter} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.8 }}>
         <motion.h1 className="system-header" style={{ textAlign: 'center' }} variants={itemVariants}><DecodeText text="Quantum Link" /></motion.h1>
-        <motion.div className="system-content-block" style={{ pointerEvents: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px', borderLeft: 'none', background: 'rgba(3, 8, 20, 0.90)', padding: isMobile ? '24px 20px' : '40px 60px', borderRadius: '12px', border: '1px solid rgba(0, 229, 255, 0.25)', backdropFilter: 'blur(16px)', maxWidth: '720px' }} variants={itemVariants}>
+        <motion.div className="system-content-block" style={{ pointerEvents: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px', borderLeft: 'none', background: 'rgba(10, 12, 20, 0.68)', padding: isMobile ? '24px 20px' : '40px 60px', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(18px)', maxWidth: '720px' }} variants={itemVariants}>
           <p className="system-body" style={{ textAlign: 'center', margin: 0 }}>
             Looking for a proven engineer to build data-intensive web platforms on Vercel or resilient offline-first mobile applications? Let's initialize a direct connection.
           </p>
