@@ -19,6 +19,7 @@ import mgToriiImg from '../assets/naruto_mg_torii.jpg';
 import mgLeavesImg from '../assets/naruto_mg_leaves.jpg';
 import mgLeafCurrentsImg from '../assets/naruto_mg_leaf_currents.jpg';
 import fgHeadbandImg from '../assets/naruto_fg_headband.jpg';
+import cardFoxtailImg from '../assets/naruto_card_foxtail.jpg';
 import itachiStandImg from '../assets/itachi_stand_end.jpg';
 
 // System Decode Text Effect
@@ -278,57 +279,57 @@ function CameraController() {
 
     // Exact mapping of pause phases and transitions
     // Intro
-    if (offset < 0.10) {
+    if (offset < 0.08) {
       vec.copy(pIntro);
       targetLookAt.copy(tIntro);
     }
     // Intro -> Projects
-    else if (offset < 0.20) {
-      const t = (offset - 0.10) / 0.10;
+    else if (offset < 0.16) {
+      const t = (offset - 0.08) / 0.08;
       vec.lerpVectors(pIntro, pProjects, t);
       targetLookAt.lerpVectors(tIntro, tProjects, t);
     }
-    // Projects Lock (Center: 0.25)
-    else if (offset < 0.30) {
+    // Projects Lock (0.16 -> 0.38 while cards slide right-to-left)
+    else if (offset < 0.38) {
       vec.copy(pProjects);
       targetLookAt.copy(tProjects);
     }
     // Projects -> Skills
-    else if (offset < 0.40) {
-      const t = (offset - 0.30) / 0.10;
+    else if (offset < 0.46) {
+      const t = (offset - 0.38) / 0.08;
       vec.lerpVectors(pProjects, pSkills, t);
       targetLookAt.lerpVectors(tProjects, tSkills, t);
     }
-    // Skills Lock (Center: 0.45)
-    else if (offset < 0.50) {
+    // Skills Lock (Center: 0.48)
+    else if (offset < 0.54) {
       vec.copy(pSkills);
       targetLookAt.copy(tSkills);
     }
     // Skills -> About
     else if (offset < 0.60) {
-      const t = (offset - 0.50) / 0.10;
+      const t = (offset - 0.54) / 0.06;
       vec.lerpVectors(pSkills, pAbout, t);
       targetLookAt.lerpVectors(tSkills, tAbout, t);
     }
-    // About Lock (Center: 0.65)
-    else if (offset < 0.70) {
+    // About Lock (Center: 0.62)
+    else if (offset < 0.68) {
       vec.copy(pAbout);
       targetLookAt.copy(tAbout);
     }
     // About -> Experience
-    else if (offset < 0.75) {
-      const t = (offset - 0.70) / 0.05;
+    else if (offset < 0.74) {
+      const t = (offset - 0.68) / 0.06;
       vec.lerpVectors(pAbout, pExperience, t);
       targetLookAt.lerpVectors(tAbout, tExperience, t);
     }
-    // Experience Lock (Center: 0.80)
-    else if (offset < 0.85) {
+    // Experience Lock (0.74 -> 0.87 while cards slide right-to-left)
+    else if (offset < 0.87) {
       vec.copy(pExperience);
       targetLookAt.copy(tExperience);
     }
     // Experience -> Contact
-    else if (offset < 0.90) {
-      const t = (offset - 0.85) / 0.05;
+    else if (offset < 0.93) {
+      const t = (offset - 0.87) / 0.06;
       vec.lerpVectors(pExperience, pContact, t);
       targetLookAt.lerpVectors(tExperience, tContact, t);
     }
@@ -371,11 +372,70 @@ function NavListener() {
 
   return null;
 }
+
+// Pins a section vertically across [startOffset, endOffset] and slides its track right-to-left on scroll
+function ScrollSlideSync({ sectionRef, trackRef, startOffset, endOffset, itemCount, onIndexChange }) {
+  const scroll = useScroll();
+  const lastIdx = useRef(0);
+
+  useFrame(() => {
+    if (!scroll) return;
+    const o = scroll.offset;
+    const clampedO = THREE.MathUtils.clamp(o, startOffset, endOffset);
+
+    if (sectionRef.current) {
+      const pinVh = (clampedO - startOffset) * 1100;
+      sectionRef.current.style.transform = `translate3d(0, ${pinVh}vh, 0)`;
+    }
+
+    const span = Math.max(0.0001, endOffset - startOffset);
+    const progress = THREE.MathUtils.clamp((o - startOffset) / span, 0, 1);
+
+    if (trackRef.current) {
+      const children = trackRef.current.children;
+      const itemWidth = children.length > 0 ? children[0].offsetWidth : 0;
+      const floatIndex = progress * Math.max(0, itemCount - 1);
+      const shiftPx = floatIndex * itemWidth;
+      trackRef.current.style.transform = `translate3d(-${shiftPx.toFixed(2)}px, 0, 0)`;
+
+      for (let i = 0; i < children.length; i++) {
+        const dist = Math.abs(i - floatIndex);
+        const focus = THREE.MathUtils.clamp(1 - dist, 0, 1);
+        const scale = 0.74 + focus * 0.26;
+        const opacity = 0.38 + focus * 0.62;
+        children[i].style.transform = `scale(${scale.toFixed(4)})`;
+        children[i].style.opacity = opacity.toFixed(3);
+      }
+    }
+
+    if (itemCount > 1 && onIndexChange) {
+      const idx = Math.min(itemCount - 1, Math.round(progress * (itemCount - 1)));
+      if (idx !== lastIdx.current) {
+        lastIdx.current = idx;
+        onIndexChange(idx);
+      }
+    }
+  });
+
+  return null;
+}
+
 function Overlays({ isMobile }) {
   const [projectFilter, setProjectFilter] = useState('all');
   const [projectIndex, setProjectIndex] = useState(0);
   const [expIndex, setExpIndex] = useState(0);
   const [emailCopied, setEmailCopied] = useState(false);
+
+  const projectsSectionRef = useRef(null);
+  const projectsTrackRef = useRef(null);
+  const expSectionRef = useRef(null);
+  const expTrackRef = useRef(null);
+
+  const scrollToSlide = (startOffset, endOffset, idx, count) => {
+    const t = count > 1 ? idx / (count - 1) : 0;
+    const targetOffset = startOffset + t * (endOffset - startOffset);
+    window.dispatchEvent(new CustomEvent('nav-click', { detail: { offset: targetOffset } }));
+  };
 
   const handleCopyEmail = (e) => {
     e.preventDefault();
@@ -387,17 +447,17 @@ function Overlays({ isMobile }) {
 
   const sections = [
     // 0: Mission Briefing (Hero)
-    { offset: 0.0, align: isMobile ? 'center' : 'flex-start', textAlign: isMobile ? 'center' : 'left' }, 
-    // 1: Deployed Systems (Vercel & Mobile Matrix)
-    { offset: 0.25, align: isMobile ? 'center' : 'flex-end', textAlign: isMobile ? 'center' : 'right' },
+    { offset: 0.0, align: isMobile ? 'center' : 'flex-start', textAlign: isMobile ? 'center' : 'left' },
+    // 1: Deployed Systems (Vercel & Mobile Matrix) — centered & pinned 0.16 -> 0.38
+    { offset: 0.16, align: 'center', textAlign: 'center' },
     // 2: Engineering Matrix (Skills)
-    { offset: 0.45, align: 'center', textAlign: 'center' }, 
+    { offset: 0.48, align: 'center', textAlign: 'center' }, 
     // 3: Academic Foundations (Origins)
-    { offset: 0.65, align: isMobile ? 'center' : 'flex-start', textAlign: isMobile ? 'center' : 'left' }, 
-    // 4: Field Operations (Experience Chronology)
-    { offset: 0.80, align: isMobile ? 'center' : 'flex-end', textAlign: isMobile ? 'center' : 'right' }, 
+    { offset: 0.62, align: isMobile ? 'center' : 'flex-start', textAlign: isMobile ? 'center' : 'left' }, 
+    // 4: Field Operations (Experience Chronology) — centered & pinned 0.74 -> 0.87
+    { offset: 0.74, align: 'center', textAlign: 'center' }, 
     // 5: Quantum Link (Contact)
-    { offset: 0.92, align: 'center', textAlign: 'center' }, 
+    { offset: 0.95, align: 'center', textAlign: 'center' }, 
   ];
 
   const portfolioProjects = [
@@ -564,12 +624,29 @@ function Overlays({ isMobile }) {
   };
 
   return (
-    <Scroll html style={{ width: '100vw' }}>
+    <>
+      <ScrollSlideSync
+        sectionRef={projectsSectionRef}
+        trackRef={projectsTrackRef}
+        startOffset={0.16}
+        endOffset={0.38}
+        itemCount={filteredProjects.length}
+        onIndexChange={setProjectIndex}
+      />
+      <ScrollSlideSync
+        sectionRef={expSectionRef}
+        trackRef={expTrackRef}
+        startOffset={0.74}
+        endOffset={0.87}
+        itemCount={fieldExperiences.length}
+        onIndexChange={setExpIndex}
+      />
+      <Scroll html style={{ width: '100vw' }}>
       {/* 1. Mission Briefing (Hero) */}
       <motion.div className="system-section" style={getContainerStyle(0)} variants={variantsLeft} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }}>
         <div style={{ maxWidth: '720px' }}>
           <motion.h1 className="system-header" variants={itemVariants}><DecodeText text="Kiran Lal K" /></motion.h1>
-          
+
           <motion.div className="system-content-block" style={{ pointerEvents: 'auto' }} variants={itemVariants}>
             <h2 className="system-title"><DecodeText text="Data Systems & Mobile Engineer" delay={100} /></h2>
             <div className="system-subtitle"><DecodeText text="Full-Stack Cloud Platforms · Offline-First Mobile Architectures" delay={200} /></div>
@@ -578,11 +655,11 @@ function Overlays({ isMobile }) {
             </p>
 
             <div style={{ display: 'flex', gap: '12px', marginTop: '1.5rem', flexWrap: 'wrap' }}>
-              <a 
-                href="#projects" 
+              <a
+                href="#projects"
                 onClick={() => {
                   playClickSound();
-                  window.dispatchEvent(new CustomEvent('nav-click', { detail: { offset: 0.25 } }));
+                  window.dispatchEvent(new CustomEvent('nav-click', { detail: { offset: 0.16 } }));
                 }}
                 className="btn-vercel-live"
                 onMouseEnter={playHoverSound}
@@ -590,7 +667,7 @@ function Overlays({ isMobile }) {
                 <Sparkles size={14} />
                 <span>Explore Deployed Matrix</span>
               </a>
-              <button 
+              <button
                 onClick={handleCopyEmail}
                 className="btn-github-code"
                 onMouseEnter={playHoverSound}
@@ -605,31 +682,31 @@ function Overlays({ isMobile }) {
       </motion.div>
 
       {/* 2. Deployed Systems Matrix (Vercel & Mobile) */}
-      <motion.div className="system-section" style={getContainerStyle(1)} variants={variantsRight} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.2 }}>
+      <motion.div ref={projectsSectionRef} className="system-section" style={getContainerStyle(1)} variants={variantsCenter} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.2 }}>
         <div style={{ maxWidth: '820px', width: '100%' }}>
-          <motion.div style={{ display: 'flex', justifyContent: isMobile ? 'center' : 'flex-end', alignItems: 'center', gap: '16px', flexWrap: 'wrap', marginBottom: '1rem' }} variants={itemVariants}>
-            <h1 className="system-header right-align" style={{ margin: 0 }}><DecodeText text="Deployed Matrix" /></h1>
+          <motion.div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', flexWrap: 'wrap', marginBottom: '1rem' }} variants={itemVariants}>
+            <h1 className="system-header" style={{ margin: 0, textAlign: 'center' }}><DecodeText text="Deployed Matrix" /></h1>
           </motion.div>
 
           {/* Interactive Project Filter Tabs */}
-          <div className="project-filter-bar" style={{ pointerEvents: 'auto' }}>
-            <button 
+          <div className="project-filter-bar" style={{ pointerEvents: 'auto', justifyContent: 'center' }}>
+            <button
               className={`filter-tab-btn ${projectFilter === 'all' ? 'active' : ''}`}
-              onClick={() => { playClickSound(); setProjectFilter('all'); setProjectIndex(0); }}
+              onClick={() => { playClickSound(); setProjectFilter('all'); setProjectIndex(0); scrollToSlide(0.16, 0.38, 0, portfolioProjects.length); }}
               onMouseEnter={playHoverSound}
             >
               ALL PLATFORMS ({portfolioProjects.length})
             </button>
-            <button 
+            <button
               className={`filter-tab-btn ${projectFilter === 'vercel' ? 'active' : ''}`}
-              onClick={() => { playClickSound(); setProjectFilter('vercel'); setProjectIndex(0); }}
+              onClick={() => { playClickSound(); setProjectFilter('vercel'); setProjectIndex(0); scrollToSlide(0.16, 0.38, 0, 4); }}
               onMouseEnter={playHoverSound}
             >
               VERCEL HOSTED (4)
             </button>
-            <button 
+            <button
               className={`filter-tab-btn ${projectFilter === 'mobile' ? 'active' : ''}`}
-              onClick={() => { playClickSound(); setProjectFilter('mobile'); setProjectIndex(0); }}
+              onClick={() => { playClickSound(); setProjectFilter('mobile'); setProjectIndex(0); scrollToSlide(0.16, 0.38, 0, 2); }}
               onMouseEnter={playHoverSound}
             >
               MOBILE & SFA (2)
@@ -637,98 +714,99 @@ function Overlays({ isMobile }) {
           </div>
 
           <div className="projects-scroll-box">
-            {activeProject && (
-              <motion.div 
-                key={activeProject.id} 
-                className="project-card-cyber" 
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28 }}
-                style={{ textAlign: 'left' }}
-                onMouseEnter={playHoverSound}
-              >
-                <div className="project-card-header">
-                  <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 'var(--text-xl)', fontWeight: 700, letterSpacing: '0.04em', lineHeight: 1.25, color: '#ffffff' }}>
-                    {activeProject.title}
-                  </h3>
-                  {activeProject.isLive ? (
-                    <div className="project-live-indicator">
-                      <span className="pulse-dot" />
-                      <span>LIVE ON VERCEL EDGE</span>
+            <div ref={projectsTrackRef} className="slide-track">
+              {filteredProjects.map((proj) => (
+                <div key={proj.id} className="slide-item">
+                  <div
+                    className="project-card-cyber"
+                    style={{ textAlign: 'left' }}
+                    onMouseEnter={playHoverSound}
+                  >
+                    <div className="project-card-header">
+                      <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 'var(--text-xl)', fontWeight: 700, letterSpacing: '0.04em', lineHeight: 1.25, color: '#ffffff' }}>
+                        {proj.title}
+                      </h3>
+                      {proj.isLive ? (
+                        <div className="project-live-indicator">
+                          <span className="pulse-dot" />
+                          <span>LIVE ON VERCEL EDGE</span>
+                        </div>
+                      ) : (
+                        <div className="project-sfa-indicator">
+                          <Smartphone size={12} />
+                          <span>OFFLINE-FIRST ENGINE</span>
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="project-sfa-indicator">
-                      <Smartphone size={12} />
-                      <span>OFFLINE-FIRST ENGINE</span>
+
+                    <div className="system-subtitle" style={{ margin: '0.2rem 0 0.5rem 0', color: 'var(--color-sys-blue)' }}>
+                      {proj.category}
                     </div>
-                  )}
-                </div>
 
-                <div className="system-subtitle" style={{ margin: '0.2rem 0 0.5rem 0', color: 'var(--color-sys-blue)' }}>
-                  {activeProject.category}
-                </div>
+                    {/* Architecture Pipeline Pill */}
+                    <div className="pipeline-flow-box">
+                      <span style={{ color: '#fbbf24', fontWeight: 600 }}>DATA FLOW: </span>
+                      <span>{proj.pipeline}</span>
+                    </div>
 
-                {/* Architecture Pipeline Pill */}
-                <div className="pipeline-flow-box">
-                  <span style={{ color: '#fbbf24', fontWeight: 600 }}>DATA FLOW: </span>
-                  <span>{activeProject.pipeline}</span>
-                </div>
+                    <p className="system-body" style={{ fontSize: '0.92rem', margin: '0.6rem 0', lineHeight: 1.5 }}>
+                      {proj.desc}
+                    </p>
 
-                <p className="system-body" style={{ fontSize: '0.92rem', margin: '0.6rem 0', lineHeight: 1.5 }}>
-                  {activeProject.desc}
-                </p>
+                    <div className="project-stat-badge">
+                      <span>✦ {proj.stats}</span>
+                    </div>
 
-                <div className="project-stat-badge">
-                  <span>✦ {activeProject.stats}</span>
-                </div>
+                    <div className="project-tech-tags">
+                      {proj.tags.map((tag) => (
+                        <span key={tag} className="tech-tag">#{tag}</span>
+                      ))}
+                    </div>
 
-                <div className="project-tech-tags">
-                  {activeProject.tags.map((tag) => (
-                    <span key={tag} className="tech-tag">#{tag}</span>
-                  ))}
+                    <div className="project-action-bar">
+                      {proj.liveUrl && (
+                        <a 
+                          href={proj.liveUrl} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="btn-vercel-live"
+                          onClick={playClickSound}
+                          onMouseEnter={playHoverSound}
+                        >
+                          <Globe size={14} />
+                          <span>Launch Live Platform</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                      {proj.githubUrl && (
+                        <a 
+                          href={proj.githubUrl} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="btn-github-code"
+                          onClick={playClickSound}
+                          onMouseEnter={playHoverSound}
+                        >
+                          <GithubIcon size={14} />
+                          <span>Inspect Repository</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 </div>
-
-                <div className="project-action-bar">
-                  {activeProject.liveUrl && (
-                    <a 
-                      href={activeProject.liveUrl} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="btn-vercel-live"
-                      onClick={playClickSound}
-                      onMouseEnter={playHoverSound}
-                    >
-                      <Globe size={14} />
-                      <span>Launch Live Platform</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  )}
-                  {activeProject.githubUrl && (
-                    <a 
-                      href={activeProject.githubUrl} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="btn-github-code"
-                      onClick={playClickSound}
-                      onMouseEnter={playHoverSound}
-                    >
-                      <GithubIcon size={14} />
-                      <span>Inspect Repository</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  )}
-                </div>
-              </motion.div>
-            )}
+              ))}
+            </div>
           </div>
 
           {filteredProjects.length > 1 && (
-            <div className="deck-pager-bar" style={{ justifyContent: isMobile ? 'center' : 'flex-end' }}>
+            <div className="deck-pager-bar" style={{ justifyContent: 'center' }}>
               <button
                 className="deck-pager-btn"
                 onClick={() => {
                   playClickSound();
-                  setProjectIndex((prev) => (prev - 1 + filteredProjects.length) % filteredProjects.length);
+                  const next = (safeProjectIndex - 1 + filteredProjects.length) % filteredProjects.length;
+                  scrollToSlide(0.16, 0.38, next, filteredProjects.length);
                 }}
               >
                 ‹ Prev
@@ -740,7 +818,8 @@ function Overlays({ isMobile }) {
                 className="deck-pager-btn"
                 onClick={() => {
                   playClickSound();
-                  setProjectIndex((prev) => (prev + 1) % filteredProjects.length);
+                  const next = (safeProjectIndex + 1) % filteredProjects.length;
+                  scrollToSlide(0.16, 0.38, next, filteredProjects.length);
                 }}
               >
                 Next ›
@@ -843,43 +922,46 @@ function Overlays({ isMobile }) {
       </motion.div>
 
       {/* 5. Field Operations (Experience Chronology) */}
-      <motion.div className="system-section" style={getContainerStyle(4)} variants={variantsRight} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }}>
+      <motion.div ref={expSectionRef} className="system-section" style={getContainerStyle(4)} variants={variantsCenter} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }}>
         <div style={{ maxWidth: '820px', width: '100%' }}>
-          <motion.h1 className="system-header right-align" style={{ alignSelf: 'flex-end' }} variants={itemVariants}><DecodeText text="Field Operations" /></motion.h1>
-          
+          <motion.h1 className="system-header" style={{ textAlign: 'center' }} variants={itemVariants}><DecodeText text="Field Operations" /></motion.h1>
+
           <div className="experience-deck" style={{ pointerEvents: 'auto' }}>
-            <motion.div
-              key={activeExperience.title}
-              className="experience-card"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28 }}
-              onMouseEnter={playHoverSound}
-            >
-              <div className="exp-card-header">
-                <h3 className="exp-title">{activeExperience.title}</h3>
-                <span className="exp-badge">{activeExperience.badge}</span>
-              </div>
-              <div className="exp-company">{activeExperience.company}</div>
-              <ul className="exp-bullet-list">
-                {activeExperience.bullets.map((b, i) => (
-                  <li key={i}>{b}</li>
-                ))}
-              </ul>
-              <div className="exp-tags-row">
-                {activeExperience.tags.map((tag) => (
-                  <span key={tag} className="tech-tag">#{tag}</span>
-                ))}
-              </div>
-            </motion.div>
+            <div ref={expTrackRef} className="slide-track">
+              {fieldExperiences.map((exp) => (
+                <div key={exp.title} className="slide-item">
+                  <div
+                    className="experience-card"
+                    onMouseEnter={playHoverSound}
+                  >
+                    <div className="exp-card-header">
+                      <h3 className="exp-title">{exp.title}</h3>
+                      <span className="exp-badge">{exp.badge}</span>
+                    </div>
+                    <div className="exp-company">{exp.company}</div>
+                    <ul className="exp-bullet-list">
+                      {exp.bullets.map((b, i) => (
+                        <li key={i}>{b}</li>
+                      ))}
+                    </ul>
+                    <div className="exp-tags-row">
+                      {exp.tags.map((tag) => (
+                        <span key={tag} className="tech-tag">#{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="deck-pager-bar" style={{ justifyContent: isMobile ? 'center' : 'flex-end' }}>
+          <div className="deck-pager-bar" style={{ justifyContent: 'center' }}>
             <button
               className="deck-pager-btn"
               onClick={() => {
                 playClickSound();
-                setExpIndex((prev) => (prev - 1 + fieldExperiences.length) % fieldExperiences.length);
+                const next = (expIndex - 1 + fieldExperiences.length) % fieldExperiences.length;
+                scrollToSlide(0.74, 0.87, next, fieldExperiences.length);
               }}
             >
               ‹ Prev
@@ -891,7 +973,8 @@ function Overlays({ isMobile }) {
               className="deck-pager-btn"
               onClick={() => {
                 playClickSound();
-                setExpIndex((prev) => (prev + 1) % fieldExperiences.length);
+                const next = (expIndex + 1) % fieldExperiences.length;
+                scrollToSlide(0.74, 0.87, next, fieldExperiences.length);
               }}
             >
               Next ›
@@ -909,8 +992,8 @@ function Overlays({ isMobile }) {
           </p>
 
           <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '16px', width: '100%', justifyContent: 'center' }}>
-            <button 
-              onClick={handleCopyEmail} 
+            <button
+              onClick={handleCopyEmail}
               className="sys-btn"
               onMouseEnter={playHoverSound}
               style={{ cursor: 'pointer' }}
@@ -918,8 +1001,8 @@ function Overlays({ isMobile }) {
               {emailCopied ? <Check size={16} color="#fbbf24" /> : <Copy size={16} />}
               <span>{emailCopied ? "kiranlalk123@gmail.com Copied!" : "Copy Email Address"}</span>
             </button>
-            <a 
-              href="mailto:kiranlalk123@gmail.com" 
+            <a
+              href="mailto:kiranlalk123@gmail.com"
               className="sys-btn"
               onClick={playClickSound}
               onMouseEnter={playHoverSound}
@@ -930,10 +1013,10 @@ function Overlays({ isMobile }) {
           </div>
 
           <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '8px' }}>
-            <a 
-              href="https://linkedin.com/in/kiranlalk" 
-              target="_blank" 
-              rel="noreferrer" 
+            <a
+              href="https://linkedin.com/in/kiranlalk"
+              target="_blank"
+              rel="noreferrer"
               className="btn-github-code"
               onClick={playClickSound}
               onMouseEnter={playHoverSound}
@@ -941,10 +1024,10 @@ function Overlays({ isMobile }) {
               <span>LinkedIn Profile</span>
               <ExternalLink size={14} />
             </a>
-            <a 
-              href="https://github.com/Lalkiranlal" 
-              target="_blank" 
-              rel="noreferrer" 
+            <a
+              href="https://github.com/Lalkiranlal"
+              target="_blank"
+              rel="noreferrer"
               className="btn-github-code"
               onClick={playClickSound}
               onMouseEnter={playHoverSound}
@@ -957,14 +1040,17 @@ function Overlays({ isMobile }) {
         </motion.div>
       </motion.div>
     </Scroll>
+    </>
   );
 }
 
 export default function DeveloperRoomScene({ isMobile }) {
   return (
     <>
-      <color attach="background" args={['#020202']} />
-      <ambientLight intensity={0.5} />
+      <color attach="background" args={['#050507']} />
+      <ambientLight intensity={0.65} />
+      <directionalLight position={[18, 22, 24]} intensity={2.2} color="#fde68a" />
+      <pointLight position={[-18, -10, 18]} intensity={1.4} color="#94a3b8" />
       <ScrollControls pages={12} damping={0.25}>
         <CameraController />
         <StorybookDiorama />

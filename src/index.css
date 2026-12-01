@@ -402,14 +402,30 @@ section {
   text-align: left;
 }
 
-/* Project Showcase — Clean Unclipped View (No Horizontal or Vertical Scroll) */
+/* Project Showcase — Full-Width Scroll-Driven Slide with Zoomed-Out Side Previews */
 .projects-scroll-box {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  width: 100%;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   overflow: visible;
+  padding: 16px 0;
   pointer-events: auto !important;
+}
+
+.slide-track {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding-left: calc(50vw - min(370px, 43vw));
+  padding-right: calc(50vw - min(370px, 43vw));
+  will-change: transform;
+}
+
+.slide-item {
+  flex: 0 0 min(740px, 86vw);
+  width: min(740px, 86vw);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: filter 0.25s ease;
 }
 
 .deck-pager-bar {
@@ -1019,13 +1035,19 @@ section {
   letter-spacing: 0.06em;
 }
 
-/* Experience & Academic Chronology Deck — Clean Unclipped View (No Scrollbars) */
+/* Experience & Academic Chronology Deck */
 .experience-deck {
   display: flex;
   flex-direction: column;
   gap: 16px;
   width: 100%;
   overflow: visible;
+}
+
+.experience-deck:has(.slide-track) {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 12px 0;
 }
 
 .experience-card {

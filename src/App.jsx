@@ -13,11 +13,11 @@ function VerticalNavigation({ isMobile }) {
 
   const sections = [
     { label: 'Summary', offset: 0.0, icon: <User size={isMobile ? 20 : 16} />, id: '01' },
-    { label: 'Projects', offset: 0.25, icon: <Code size={isMobile ? 20 : 16} />, id: '02' },
-    { label: 'Skills', offset: 0.45, icon: <Zap size={isMobile ? 20 : 16} />, id: '03' },
-    { label: 'Education', offset: 0.65, icon: <BookOpen size={isMobile ? 20 : 16} />, id: '04' },
-    { label: 'Experience', offset: 0.80, icon: <Briefcase size={isMobile ? 20 : 16} />, id: '05' },
-    { label: 'Contact', offset: 0.92, icon: <Mail size={isMobile ? 20 : 16} />, id: '06' }
+    { label: 'Projects', offset: 0.16, icon: <Code size={isMobile ? 20 : 16} />, id: '02' },
+    { label: 'Skills', offset: 0.48, icon: <Zap size={isMobile ? 20 : 16} />, id: '03' },
+    { label: 'Education', offset: 0.62, icon: <BookOpen size={isMobile ? 20 : 16} />, id: '04' },
+    { label: 'Experience', offset: 0.74, icon: <Briefcase size={isMobile ? 20 : 16} />, id: '05' },
+    { label: 'Contact', offset: 0.95, icon: <Mail size={isMobile ? 20 : 16} />, id: '06' }
   ];
 
   React.useEffect(() => {
