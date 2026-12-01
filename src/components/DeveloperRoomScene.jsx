@@ -98,16 +98,24 @@ function StorybookDiorama() {
   const toriiRef = useRef();
   const leafCurrentsRef = useRef();
   const headbandRef = useRef();
+  const headbandMatRef = useRef();
   const leavesNearRef = useRef();
+  const leafCurrentsMatRef = useRef();
+  const leavesNearMatRef = useRef();
   const itachiStandRef = useRef();
   const itachiMatRef = useRef();
   const swirlAngleRef = useRef(0);
+
+  const amberLeafColor = React.useMemo(() => new THREE.Color('#fbbf24'), []);
+  const goldLeafColor = React.useMemo(() => new THREE.Color('#fcd34d'), []);
+  const mangekyoRedColor = React.useMemo(() => new THREE.Color('#dc2626'), []);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const o = scroll.offset;
     const scrollVel = Math.abs(scroll.delta || 0);
-    swirlAngleRef.current += delta * (0.18 + scrollVel * 18);
+    swirlAngleRef.current += delta * (0.075 + scrollVel * 14);
+    const endReveal = THREE.MathUtils.clamp((o - 0.89) / 0.07, 0, 1);
 
     if (villageRef.current) {
       villageRef.current.position.x = 8 + Math.sin(t * 0.08) * 5;
@@ -117,45 +125,60 @@ function StorybookDiorama() {
     }
 
     if (toriiRef.current) {
-      toriiRef.current.position.x = -22 + Math.sin(t * 0.12 + 0.8) * 6;
-      toriiRef.current.position.y = -4 + Math.cos(t * 0.1) * 4;
-      toriiRef.current.position.z = -72 + Math.sin(t * 0.14) * 5 + o * 14;
-      toriiRef.current.rotation.y = 0.08 + Math.sin(t * 0.1) * 0.08;
+      toriiRef.current.position.x = -2 + Math.sin(t * 0.1) * 3;
+      toriiRef.current.position.y = -2 + Math.cos(t * 0.08) * 2;
+      toriiRef.current.position.z = -76 + o * 10;
+      toriiRef.current.rotation.y = Math.sin(t * 0.08) * 0.05;
     }
 
-    // Swirl leaves dynamically around on each scroll + continuous wind orbit
+    // Swirl leaves dynamically around on each scroll + zoom outward to 4 screen sides at the end
     if (leafCurrentsRef.current) {
       const swirl1 = swirlAngleRef.current + o * Math.PI * 3.5;
-      leafCurrentsRef.current.position.x = Math.cos(swirl1) * 22;
-      leafCurrentsRef.current.position.y = Math.sin(swirl1) * 14;
-      leafCurrentsRef.current.position.z = -50 + Math.cos(t * 0.2 + o * 6) * 8 + o * 16;
+      leafCurrentsRef.current.position.x = Math.cos(swirl1) * 22 * (1 - endReveal * 0.65);
+      leafCurrentsRef.current.position.y = Math.sin(swirl1) * 14 * (1 - endReveal * 0.65);
+      leafCurrentsRef.current.position.z = -50 + Math.cos(t * 0.2 + o * 6) * 8 + o * 16 + endReveal * 18;
       leafCurrentsRef.current.rotation.z = swirl1 * 0.45;
       leafCurrentsRef.current.rotation.y = Math.sin(o * Math.PI * 2 + t * 0.2) * 0.25;
+      const leafScale1 = 1 + endReveal * 1.65;
+      leafCurrentsRef.current.scale.set(leafScale1, leafScale1, 1);
+      if (leafCurrentsMatRef.current) {
+        leafCurrentsMatRef.current.color.lerpColors(amberLeafColor, mangekyoRedColor, endReveal);
+      }
     }
 
     if (headbandRef.current) {
-      headbandRef.current.position.x = 24 + Math.cos(t * 0.18 + 1.2) * 5;
+      headbandRef.current.position.x = (24 + Math.cos(t * 0.18 + 1.2) * 5) * (1 - endReveal * 0.5);
       headbandRef.current.position.y = -2 + Math.sin(t * 0.16 + 0.4) * 4;
-      headbandRef.current.position.z = -28 + Math.sin(t * 0.2) * 4 + o * 12;
+      // Push headband behind Itachi's throne at the end so it stays in the background
+      headbandRef.current.position.z = -28 + Math.sin(t * 0.2) * 4 + o * 12 - endReveal * 30;
       headbandRef.current.rotation.y = -0.18 + Math.sin(t * 0.15) * 0.12;
       headbandRef.current.rotation.z = Math.cos(t * 0.12) * 0.05;
+      if (headbandMatRef.current) {
+        headbandMatRef.current.opacity = 0.45 * (1 - endReveal);
+      }
+      headbandRef.current.visible = endReveal < 0.99;
     }
 
     if (leavesNearRef.current) {
       const swirl2 = -swirlAngleRef.current * 1.25 - o * Math.PI * 4.5;
-      leavesNearRef.current.position.x = Math.sin(swirl2) * 18;
-      leavesNearRef.current.position.y = Math.cos(swirl2) * 11;
-      leavesNearRef.current.position.z = 10 + Math.sin(t * 0.28 + o * 8) * 6 - o * 6;
+      leavesNearRef.current.position.x = Math.sin(swirl2) * 18 * (1 - endReveal * 0.7);
+      leavesNearRef.current.position.y = Math.cos(swirl2) * 11 * (1 - endReveal * 0.7);
+      leavesNearRef.current.position.z = 10 + Math.sin(t * 0.28 + o * 8) * 6 - o * 6 + endReveal * 14;
       leavesNearRef.current.rotation.z = swirl2 * 0.55;
       leavesNearRef.current.rotation.x = Math.cos(o * Math.PI * 2 + t * 0.25) * 0.18;
+      const leafScale2 = 1 + endReveal * 2.1;
+      leavesNearRef.current.scale.set(leafScale2, leafScale2, 1);
+      if (leavesNearMatRef.current) {
+        leavesNearMatRef.current.color.lerpColors(goldLeafColor, mangekyoRedColor, endReveal);
+      }
     }
 
     if (itachiStandRef.current && itachiMatRef.current) {
-      const endReveal = THREE.MathUtils.clamp((o - 0.72) / 0.2, 0, 1);
-      itachiStandRef.current.position.x = 34 + Math.sin(t * 0.1) * 2;
-      itachiStandRef.current.position.y = 4 + Math.cos(t * 0.09) * 1.5;
-      itachiStandRef.current.position.z = -18 + endReveal * 8;
-      itachiMatRef.current.opacity = endReveal * 0.72;
+      itachiStandRef.current.visible = endReveal > 0.01;
+      itachiStandRef.current.position.x = 0;
+      itachiStandRef.current.position.y = 3;
+      itachiStandRef.current.position.z = -18 + endReveal * 10;
+      itachiMatRef.current.opacity = endReveal * 0.9;
     }
   });
 
@@ -175,15 +198,14 @@ function StorybookDiorama() {
       </mesh>
 
       {/* Layer 1: Sage Torii Gate & Lanterns in Mist */}
-      <mesh ref={toriiRef} position={[22, -4, -68]}>
-        <planeGeometry args={[260, 146]} />
+      <mesh ref={toriiRef} position={[-2, -2, -76]}>
+        <planeGeometry args={[280, 158]} />
         <meshBasicMaterial
           map={toriiTex}
           alphaMap={radialAlphaMap}
-          blending={THREE.AdditiveBlending}
           transparent={true}
           depthWrite={false}
-          opacity={0.4}
+          opacity={0.68}
           color="#fde68a"
         />
       </mesh>
@@ -192,6 +214,7 @@ function StorybookDiorama() {
       <mesh ref={leafCurrentsRef} position={[0, 2, -50]}>
         <planeGeometry args={[260, 146]} />
         <meshBasicMaterial
+          ref={leafCurrentsMatRef}
           map={leafCurrentsTex}
           alphaMap={radialAlphaMap}
           blending={THREE.AdditiveBlending}
@@ -206,6 +229,7 @@ function StorybookDiorama() {
       <mesh ref={headbandRef} position={[24, -2, -28]}>
         <planeGeometry args={[86, 48]} />
         <meshBasicMaterial
+          ref={headbandMatRef}
           map={headbandTex}
           alphaMap={radialAlphaMap}
           blending={THREE.AdditiveBlending}
@@ -220,6 +244,7 @@ function StorybookDiorama() {
       <mesh ref={leavesNearRef} position={[0, 0, 10]}>
         <planeGeometry args={[125, 70]} />
         <meshBasicMaterial
+          ref={leavesNearMatRef}
           map={leavesTex}
           alphaMap={radialAlphaMap}
           blending={THREE.AdditiveBlending}
@@ -230,9 +255,9 @@ function StorybookDiorama() {
         />
       </mesh>
 
-      {/* Layer 5: End-of-Journey Standing Itachi Silhouette on Spire */}
-      <mesh ref={itachiStandRef} position={[34, 4, -18]}>
-        <planeGeometry args={[110, 62]} />
+      {/* Layer 5: End-of-Journey Itachi on Stone Throne (Only at the very end) */}
+      <mesh ref={itachiStandRef} position={[0, 3, -18]} visible={false}>
+        <planeGeometry args={[128, 72]} />
         <meshBasicMaterial
           ref={itachiMatRef}
           map={itachiStandTex}
@@ -262,14 +287,14 @@ function CameraController() {
     pProjects: new THREE.Vector3(14, 1, 10),
     pSkills: new THREE.Vector3(-14, 6, -5),
     pAbout: new THREE.Vector3(2, -6, -24),
-    pExperience: new THREE.Vector3(14, 10, -42),
+    pExperience: new THREE.Vector3(4, 2, -32),
     pContact: new THREE.Vector3(0, 8, 58),
 
     tIntro: new THREE.Vector3(0, 0, -10),
     tProjects: new THREE.Vector3(-2, 2, -15),
     tSkills: new THREE.Vector3(2, -2, -25),
     tAbout: new THREE.Vector3(0, 6, -45),
-    tExperience: new THREE.Vector3(-4, -6, -60),
+    tExperience: new THREE.Vector3(0, -1, -68),
     tContact: new THREE.Vector3(0, 0, -30)
   }), []);
 

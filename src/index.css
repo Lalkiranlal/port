@@ -72,9 +72,9 @@ body {
   height: 100px;
   background-size: cover;
   background-position: center;
-  border: 1px solid rgba(0, 240, 255, 0.5);
-  box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.5);
-  opacity: 0.8;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  box-shadow: inset 0 0 22px rgba(245, 158, 11, 0.25), 0 0 16px rgba(220, 38, 38, 0.14);
+  opacity: 0.85;
 }
 
 .cube-face.front  { transform: rotateY(  0deg) translateZ(50px); }
