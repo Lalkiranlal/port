@@ -766,10 +766,28 @@ function Overlays({ isMobile }) {
 
             <div className="skill-item-card" onMouseEnter={playHoverSound}>
               <div className="skill-card-top">
+                <Sparkles size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">AI Models & RAG Pipelines</span>
+              </div>
+              <span className="skill-value">OpenAI, Gemini & Claude APIs, RAG Pipelines, Embeddings, Semantic Chunking, Agentic Workflows</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '92%' }} /></div>
+            </div>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Database size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">Vector DBs & Storage</span>
+              </div>
+              <span className="skill-value">pgvector, Pinecone, ChromaDB, Qdrant, PostgreSQL/PLpgSQL, MongoDB, Firestore, SQLite</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '90%' }} /></div>
+            </div>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
                 <Globe size={18} color="var(--color-sys-blue)" />
                 <span className="skill-label">Cloud & Web Platforms</span>
               </div>
-              <span className="skill-value">Next.js 14, React, Node.js, Vercel Edge, FastAPI, Tailwind</span>
+              <span className="skill-value">Next.js 14, React, Node.js, FastAPI, Vercel Edge, Tailwind</span>
               <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '92%' }} /></div>
             </div>
 
@@ -784,28 +802,10 @@ function Overlays({ isMobile }) {
 
             <div className="skill-item-card" onMouseEnter={playHoverSound}>
               <div className="skill-card-top">
-                <Layers size={18} color="var(--color-sys-blue)" />
-                <span className="skill-label">State & System Arch</span>
-              </div>
-              <span className="skill-value">Riverpod, Provider, Clean Architecture, AutoSync, Microservices</span>
-              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '92%' }} /></div>
-            </div>
-
-            <div className="skill-item-card" onMouseEnter={playHoverSound}>
-              <div className="skill-card-top">
-                <Database size={18} color="var(--color-sys-blue)" />
-                <span className="skill-label">Databases & Storage</span>
-              </div>
-              <span className="skill-value">PostgreSQL/PLpgSQL, MongoDB, Firebase Firestore, SQLite</span>
-              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '88%' }} /></div>
-            </div>
-
-            <div className="skill-item-card" onMouseEnter={playHoverSound}>
-              <div className="skill-card-top">
                 <Cpu size={18} color="var(--color-sys-blue)" />
-                <span className="skill-label">DevOps & Tooling</span>
+                <span className="skill-label">System Arch & DevOps</span>
               </div>
-              <span className="skill-value">Git, Docker, Vercel CI/CD, Xcode, Android Studio, Postman</span>
+              <span className="skill-value">Clean Architecture, Microservices, AutoSync, Riverpod, Docker, Git, Vercel CI/CD</span>
               <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '90%' }} /></div>
             </div>
           </div>
