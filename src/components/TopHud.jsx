@@ -23,7 +23,7 @@ export default function TopHud({ isMobile }) {
       {/* Left Brand Identity */}
       <div className="hud-brand-group">
         <span className="hud-dev-tag">
-          Kiran Lal K {!isMobile && <span style={{ color: 'var(--color-text-muted)', fontWeight: 400 }}>· Full-Stack & Mobile</span>}
+          Kiran Lal K {!isMobile && <span style={{ color: 'var(--color-text-muted)', fontWeight: 400 }}>· Full-Stack, Mobile & AI</span>}
         </span>
       </div>
 
@@ -42,12 +42,12 @@ export default function TopHud({ isMobile }) {
         </a>
 
         <a 
-          href="https://cloudnet-eight.vercel.app" 
+          href="https://brief-ready-frontend.vercel.app" 
           target="_blank" 
           rel="noreferrer" 
           className="hud-quick-link vercel-pill"
           onMouseEnter={playHoverSound}
-          title="Live Flagship Deployment"
+          title="Live Flagship Deployment (BriefReady)"
         >
           <Globe size={13} />
           {!isMobile && <span>Live Work</span>}

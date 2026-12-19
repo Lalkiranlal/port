@@ -487,80 +487,89 @@ function Overlays({ isMobile }) {
 
   const portfolioProjects = [
     {
-      id: "cloudnet",
+      id: "briefready",
       type: "vercel",
-      title: "CloudNet — Weather AI Platform",
-      category: "Meteorological Intelligence & IMD Doppler Ingestion",
-      pipeline: "Raw Radar Telemetry ➔ Multi-Source Normalization ➔ Real-Time Vector Rendering ➔ Vercel Edge",
-      desc: "Full-scale national IMD weather monitoring and AI verification platform. Ingests raw Doppler radar sweeps, processes atmospheric velocity streams, and renders interactive spatial weather visualizations in sub-second edge runtime.",
-      tags: ["TypeScript", "Next.js 14", "Weather Doppler APIs", "AI Ingestion", "Vercel Edge"],
-      liveUrl: "https://cloudnet-eight.vercel.app",
-      githubUrl: "https://github.com/Lalkiranlal/cloudnet",
+      title: "BriefReady — AI Scope Verification & SOW Workbench",
+      category: "8-Provider LLM Failover • Multimodal OCR • Client Sign-Off SaaS",
+      pipeline: "Client Brief / PDF ➔ Gemini Vision OCR ➔ 8-Provider LLM Failover ➔ Zero-Assumption SOW (.docx/.pdf)",
+      desc: "Full-stack AI scope-auditing SaaS built with Next.js 16, React 19, Tailwind CSS v4, Express + TypeScript, Firebase Auth, and Cloud Firestore. Features an 8-provider LLM failover engine with multi-key rotation, SHA-256 caching, verbatim quote verification, and one-click SOW generation.",
+      tags: ["Next.js 16", "React 19", "TypeScript", "Express", "Firebase", "Vercel"],
+      liveUrl: "https://brief-ready-frontend.vercel.app",
+      githubUrl: "https://github.com/Lalkiranlal/BriefReady-Frontend",
       isLive: true,
-      stats: "60fps WebGL Radar • Sub-second Edge Latency"
+      stats: "8-Provider LLM Failover • Deployed on Vercel"
     },
     {
-      id: "ices",
-      type: "vercel",
-      title: "ICES — Coastal & Marine Intelligence",
-      category: "Geospatial Environmental Monitoring",
-      pipeline: "Ocean Sensor Feeds ➔ Python FastAPI Microservices ➔ PostgreSQL/PLpgSQL ➔ Geospatial Mapbox UI",
-      desc: "Comprehensive coastal monitoring platform. Engineered with modular Python FastAPI services, robust PostgreSQL/PLpgSQL geospatial queries, and a high-performance TypeScript dashboard for marine researchers.",
-      tags: ["TypeScript", "Python", "FastAPI", "PostgreSQL/PLpgSQL", "Mapbox", "Vercel"],
-      liveUrl: "https://ices-frontend.vercel.app",
-      githubUrl: "https://github.com/Lalkiranlal/ICES-Frontend",
-      isLive: true,
-      stats: "Microservice Architecture • Geospatial Indexing"
+      id: "perform360",
+      type: "mobile",
+      title: "Perform360 — Enterprise 360° Feedback Platform (Quantbox)",
+      category: "Multi-Tenant SaaS • RS256/HS256 JWT • OpenAI Governance Layer",
+      pipeline: "Next.js 14 + Recharts ➔ FastAPI + SQLAlchemy 2.0 ➔ PostgreSQL 16 + Redis ➔ OpenTelemetry & Sentry",
+      desc: "Led full-stack architecture and delivery (247 commits) of a multi-tenant 360° evaluation SaaS with SuperAdmin entitlements, single-use refresh token rotation, Redis sliding-window rate limiting, M1/M2 weighted scoring, rater anonymity masking, and an OpenAI-backed coaching & guardrail layer.",
+      tags: ["Next.js 14", "FastAPI", "PostgreSQL 16", "Redis", "OpenAI", "OpenTelemetry"],
+      isLive: false,
+      stats: "247 Commits • 200-User Locust Load Tested"
     },
     {
-      id: "job-hunter",
-      type: "vercel",
-      title: "JOB-HUNTER — AI Career Intelligence",
-      category: "Automated Pipeline & Scoring Engine",
-      pipeline: "Multi-Source Job Feeds ➔ Python NLP Parsing ➔ Compatibility Scoring Engine ➔ Web UI",
-      desc: "Intelligent job discovery and automated career tracking engine. Automatically crawls, parses job specifications with Python, and evaluates resume compatibility scoring in real time.",
-      tags: ["Python", "NLP Extraction", "Analytics", "Automation", "Vercel"],
-      liveUrl: "https://job-hunter-one-swart.vercel.app",
-      githubUrl: "https://github.com/Lalkiranlal/JOB-HUNTER",
-      isLive: true,
-      stats: "Automated Tracking • Real-Time Match Score"
+      id: "winops-ai",
+      type: "mobile",
+      title: "WinOps AI — Full-Stack Hybrid RAG Assistant",
+      category: "ChromaDB Dense Vectors + BM25 RRF • Local Ollama Serving",
+      pipeline: "Docs Ingestion ➔ nomic-embed-text + BM25 ➔ RRF Fusion ➔ Ollama (qwen2.5:7b) SSE Stream",
+      desc: "End-to-end AI troubleshooting platform using an async FastAPI backend, React + TypeScript chat UI, PostgreSQL/SQLite, and Docker Compose. Fuses ChromaDB dense embeddings and BM25 lexical search via Reciprocal Rank Fusion with inline citations, JWT + RBAC, and PII/secret scanning.",
+      tags: ["FastAPI", "React", "Ollama", "ChromaDB", "BM25 + RRF", "Docker"],
+      isLive: false,
+      stats: "Hybrid RAG (BM25 + Vector) • SSE Streaming"
     },
     {
       id: "macfilebridge",
       type: "vercel",
-      title: "MacFileBridge — Ecosystem Bridge",
-      category: "Local Network & P2P Streaming Protocol",
-      pipeline: "LAN Discovery ➔ Chunked P2P WebSockets ➔ macOS Sandbox Bridge",
-      desc: "High-speed local network and peer-to-peer file transfer system tailored for macOS. Implements chunked binary streaming over WebSockets for rapid cross-device synchronization.",
-      tags: ["JavaScript", "Node.js", "P2P WebSockets", "macOS Utility", "Vercel"],
+      title: "MacFileBridge — macOS Transfer Studio & Hybrid Bridge",
+      category: "Electron Desktop Studio • USB/ADB Polling • Hybrid Vercel Bridge",
+      pipeline: "macOS /Volumes & ADB ➔ Node.js + Express Daemon ➔ WebSocket Telemetry ➔ Vercel Hybrid CORS Bridge",
+      desc: "Cross-device desktop studio packaged with Electron (.dmg, custom macfilebridge:// protocol) and a Node.js + Express local daemon featuring USB/ADB device polling, real-time WebSocket speed/ETA telemetry, QR Wireless AirBridge, and a hybrid Vercel-to-local-daemon bridge.",
+      tags: ["Electron", "Node.js", "Express", "WebSockets", "ADB", "Vercel"],
       liveUrl: "https://mac-file-bridge.vercel.app",
       githubUrl: "https://github.com/Lalkiranlal/MacFileBridge",
       isLive: true,
-      stats: "Zero-Cloud Local Transfer • Low Latency P2P"
+      stats: "Electron .dmg + QR AirBridge • Deployed on Vercel"
+    },
+    {
+      id: "cloudnet-ices",
+      type: "mobile",
+      title: "CloudNet ICES — Cloud Email Security & Forensics",
+      category: "Zero-Shot BEC Detection • Quishing QR Decode • Gmail Remediation",
+      pipeline: "Gmail API / EML ➔ FastAPI + AsyncPG ➔ Gemini AI + SPF/DKIM/DMARC ➔ Neon PostgreSQL",
+      desc: "Full-stack email threat platform engineered with FastAPI, Neon PostgreSQL, React + TypeScript, and Gemini AI for zero-shot BEC/impersonation detection, optical QR-code (quishing) decoding, RFC SPF/DKIM/DMARC hop inspection, and non-destructive Gmail API remediation.",
+      tags: ["FastAPI", "AsyncPG", "PostgreSQL", "React", "Gemini AI"],
+      githubUrl: "https://github.com/Lalkiranlal/ICES-Backend",
+      isLive: false,
+      stats: "Zero-Shot BEC & Quishing • Gmail API Remediation"
+    },
+    {
+      id: "job-hunter",
+      type: "vercel",
+      title: "Job Hunter — Global AI Job Aggregator",
+      category: "Python/Flask + React • Multi-Source Scraping & 72h Filtering",
+      pipeline: "python-jobspy + BeautifulSoup ➔ 72h Freshness Filter ➔ Flask API ➔ React UI on Vercel",
+      desc: "Full-stack global job aggregator built with Python/Flask and React using BeautifulSoup and python-jobspy with automated 72-hour freshness filtering and streamlined application tracking.",
+      tags: ["Python", "Flask", "React", "BeautifulSoup", "python-jobspy", "Vercel"],
+      liveUrl: "https://job-hunter-one-swart.vercel.app",
+      githubUrl: "https://github.com/Lalkiranlal/JOB-HUNTER",
+      isLive: true,
+      stats: "72h Real-Time Aggregation • Deployed on Vercel"
     },
     {
       id: "rapidor",
       type: "mobile",
-      title: "Rapidor — Enterprise Commerce Suite",
-      category: "Offline-First Mobile Architecture & ERP Sync",
-      pipeline: "Offline Write Transactions ➔ Local Hive DB ➔ AutoSync Mutex Queue ➔ SAP / Tally ERP Sync",
-      desc: "High-concurrency offline-first B2B sales automation engine. Engineered robust local storage with Hive and AutoSync reconciliation queues that seamlessly sync field transactions with SAP and Tally backends.",
-      tags: ["Flutter", "Dart", "Hive DB", "Offline-First", "ERP APIs", "AutoSync"],
+      title: "Rapidor & Enterprise Mobile Suite",
+      category: "1,150+ Commits • Offline-First B2B Sync • ONDC & POS Systems",
+      pipeline: "Offline Orders ➔ ObjectBox V1/V2 Mappers ➔ Circuit Breaker & Backoff ➔ ERP / WebSocket Sync",
+      desc: "Modular multi-package Flutter monorepo (phoenix-app2) powering B2B commerce, ONDC PlaceOrder, Kada POS, HospitalEase, and Ezy Reports. Features V2 batch sync with circuit breakers, HTTP 429/207/409 handling, encrypted diagnostic exports, and WebSocket/FCM updates.",
+      tags: ["Flutter", "Dart", "ObjectBox", "Circuit Breakers", "ONDC", "WebSockets"],
       githubUrl: "https://github.com/Lalkiranlal",
       isLive: false,
-      stats: "100k+ Offline Mutations • 99.9% Sync Accuracy"
-    },
-    {
-      id: "attendee",
-      type: "mobile",
-      title: "Attendee — Workforce Management",
-      category: "Mobile-First Field SFA & GPS Telemetry",
-      pipeline: "GPS Geofence Triggers ➔ Node.js API ➔ MongoDB Aggregations ➔ Automated Reporting",
-      desc: "Mobile-first attendance tracking system for distributed field staff. Built with GPS geofencing triggers, live check-ins, administrative reporting dashboard, and automated Excel exports.",
-      tags: ["Flutter", "Dart", "Node.js", "MongoDB", "GPS Geofencing"],
-      githubUrl: "https://github.com/Lalkiranlal/Attendee",
-      isLive: false,
-      stats: "Geofenced Check-in • Real-time Attendance"
+      stats: "1,150+ Commits • Offline-First & Self-Healing Sync"
     }
   ];
 
@@ -576,37 +585,36 @@ function Overlays({ isMobile }) {
 
   const fieldExperiences = [
     {
-      title: 'Freelance Full-Stack & Mobile Developer',
-      badge: 'June 2024 – Present',
-      company: 'Upwork & Independent Client Deployments',
+      title: 'Junior Software Engineer',
+      badge: 'May 2024 – Present',
+      company: 'AcelrTech (Rapidor)',
       bullets: [
-        'Shipped 4 production cloud platforms on Vercel (CloudNet, ICES, JOB-HUNTER, MacFileBridge) and 2 mobile clients.',
-        'Engineered end-to-end full-stack architectures connecting Next.js frontends to Python microservices and PostgreSQL backends.',
-        'Configured automated Vercel edge deployment pipelines with sub-second response times and high availability.'
+        'Contributed 1,150+ commits across a modular multi-package Flutter monorepo (phoenix-app2 & core SDKs) powering B2B commerce and field sales automation.',
+        'Engineered V2 batch order and invoice sync pipelines with circuit breakers, exponential backoff, self-healing sync states, and cancellation dependency barriers.',
+        'Built resilient API handling for HTTP 429 (Retry-After), HTTP 207 multi-status partial failures, and HTTP 409 conflicts, plus ObjectBox schema mappers and WebSocket/FCM updates.',
+        'Improved UI rendering performance and Android/iOS build stability using AI-supported coding workflows for root-cause debugging, refactoring, and test authoring.'
       ],
-      tags: ['TypeScript', 'Next.js', 'Python', 'PostgreSQL', 'Flutter', 'Vercel']
+      tags: ['Flutter', 'Dart', 'ObjectBox', 'Circuit Breakers', 'WebSockets', 'AI Workflows']
     },
     {
       title: 'Software Developer Intern',
       badge: 'Mar 2024 – May 2024',
-      company: 'AcelrTech',
+      company: 'AcelrTech (Rapidor)',
       bullets: [
-        'Contributed core feature modules to enterprise Flutter sales automation applications used by field personnel.',
-        'Diagnosed and resolved 200+ issues related to UI rendering performance, API integration, and native Android/iOS builds.',
-        'Implemented clean architecture patterns separating domain business logic from presentation widgets.'
+        'Contributed to production Flutter applications used by enterprise sales teams across Android and iOS.',
+        'Triaged and resolved 200+ issues across UI rendering, REST API integration, state management, and mobile release builds.'
       ],
-      tags: ['Flutter', 'Dart', 'CleanArchitecture', 'Android', 'iOS']
+      tags: ['Flutter', 'Dart', 'REST APIs', 'Android', 'iOS']
     },
     {
-      title: 'Enterprise Mobile Systems Developer',
-      badge: '2022 – 2024',
-      company: 'Rapidor / Lifeex India / Rofabs',
+      title: 'React Native Application Development Intern',
+      badge: '90 Days',
+      company: 'Woxro Technology Solutions Pvt. Ltd.',
       bullets: [
-        'Architected offline-first B2B sales automation engines processing 100k+ offline mutations with local Hive DB.',
-        'Engineered AutoSync conflict resolution pipelines syncing local transactions with enterprise SAP and Tally ERP backends.',
-        'Optimized memory allocation and widget rendering to guarantee 60fps scrolling on resource-constrained Android devices.'
+        'Built cross-platform mobile components using React Native and JavaScript, translating UI/UX wireframes into responsive layouts.',
+        'Collaborated on frontend debugging, API integration, and standard Android/iOS build configurations.'
       ],
-      tags: ['Flutter', 'OfflineFirst', 'HiveDB', 'SAP_ERP', 'Tally']
+      tags: ['React Native', 'JavaScript', 'Android', 'iOS']
     }
   ];
 
@@ -673,10 +681,10 @@ function Overlays({ isMobile }) {
           <motion.h1 className="system-header" variants={itemVariants}><DecodeText text="Kiran Lal K" /></motion.h1>
 
           <motion.div className="system-content-block" style={{ pointerEvents: 'auto' }} variants={itemVariants}>
-            <h2 className="system-title"><DecodeText text="Data Systems & Mobile Engineer" delay={100} /></h2>
-            <div className="system-subtitle"><DecodeText text="Full-Stack Cloud Platforms · Offline-First Mobile Architectures" delay={200} /></div>
+            <h2 className="system-title"><DecodeText text="Full-Stack & Mobile Software Engineer" delay={100} /></h2>
+            <div className="system-subtitle"><DecodeText text="AI Model Integration · Multi-Tenant SaaS · Offline-First Mobile" delay={200} /></div>
             <p className="system-body">
-              Specialized in engineering robust cloud applications and high-concurrency mobile systems that perform reliably under real-world network constraints. Built national weather radar ingestion platforms deployed on Vercel, environmental geospatial systems in Python/PostgreSQL, and offline-first mobile commerce engines in Flutter processing 100k+ mutations with SAP ERP sync.
+              Full-Stack and Mobile Software Engineer with nearly 2 years of production experience architecting multi-tenant SaaS platforms, backend APIs, desktop bridges, and enterprise mobile applications using Next.js, React, TypeScript, Python (FastAPI/Flask), Node.js (Express), and Flutter. Experienced in practical AI model integration—multi-provider LLM orchestration, Hybrid RAG, Ollama, ChromaDB, prompt-injection guardrails, PII redaction, and MCP—alongside distributed tracing, CI/CD, and offline-first sync architectures.
             </p>
 
             <div style={{ display: 'flex', gap: '12px', marginTop: '1.5rem', flexWrap: 'wrap' }}>
@@ -724,17 +732,17 @@ function Overlays({ isMobile }) {
             </button>
             <button
               className={`filter-tab-btn ${projectFilter === 'vercel' ? 'active' : ''}`}
-              onClick={() => { playClickSound(); setProjectFilter('vercel'); setProjectIndex(0); scrollToSlide(0.16, 0.38, 0, 4); }}
+              onClick={() => { playClickSound(); setProjectFilter('vercel'); setProjectIndex(0); scrollToSlide(0.16, 0.38, 0, 3); }}
               onMouseEnter={playHoverSound}
             >
-              VERCEL HOSTED (4)
+              VERCEL HOSTED (3)
             </button>
             <button
               className={`filter-tab-btn ${projectFilter === 'mobile' ? 'active' : ''}`}
-              onClick={() => { playClickSound(); setProjectFilter('mobile'); setProjectIndex(0); scrollToSlide(0.16, 0.38, 0, 2); }}
+              onClick={() => { playClickSound(); setProjectFilter('mobile'); setProjectIndex(0); scrollToSlide(0.16, 0.38, 0, 4); }}
               onMouseEnter={playHoverSound}
             >
-              MOBILE & SFA (2)
+              AI, SAAS & MOBILE (4)
             </button>
           </div>
 
@@ -759,7 +767,7 @@ function Overlays({ isMobile }) {
                       ) : (
                         <div className="project-sfa-indicator">
                           <Smartphone size={12} />
-                          <span>OFFLINE-FIRST ENGINE</span>
+                          <span>ENTERPRISE / SAAS</span>
                         </div>
                       )}
                     </div>
@@ -864,52 +872,52 @@ function Overlays({ isMobile }) {
                 <Code2 size={18} color="var(--color-sys-blue)" />
                 <span className="skill-label">Languages & Core</span>
               </div>
-              <span className="skill-value">TypeScript, JavaScript, Dart, Python, Java, SQL, Swift</span>
+              <span className="skill-value">TypeScript, JavaScript, Python, Dart, Swift, Java, SQL</span>
               <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '95%' }} /></div>
             </div>
 
             <div className="skill-item-card" onMouseEnter={playHoverSound}>
               <div className="skill-card-top">
                 <Sparkles size={18} color="var(--color-sys-blue)" />
-                <span className="skill-label">AI Models & RAG Pipelines</span>
+                <span className="skill-label">AI & LLM Integration</span>
               </div>
-              <span className="skill-value">OpenAI, Gemini & Claude APIs, RAG Pipelines, Embeddings, Semantic Chunking, Agentic Workflows</span>
+              <span className="skill-value">OpenAI SDK, Multi-Provider Failover (Gemini, Groq, OpenRouter, DeepSeek), Hybrid RAG (ChromaDB + BM25 + RRF), Ollama, OCR, PII Guardrails, MCP</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '93%' }} /></div>
+            </div>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Smartphone size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">Frontend, Mobile & Desktop</span>
+              </div>
+              <span className="skill-value">Next.js 14/16, React 18/19, Tailwind CSS, Flutter, React Native, Electron, Vite, Riverpod, Zod</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '96%' }} /></div>
+            </div>
+
+            <div className="skill-item-card" onMouseEnter={playHoverSound}>
+              <div className="skill-card-top">
+                <Globe size={18} color="var(--color-sys-blue)" />
+                <span className="skill-label">Backend & Security</span>
+              </div>
+              <span className="skill-value">FastAPI, Node.js, Express.js, Flask, SQLAlchemy 2.0, Alembic, WebSockets, SSE, RS256/HS256 JWT, RBAC, Multi-Tenancy</span>
               <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '92%' }} /></div>
             </div>
 
             <div className="skill-item-card" onMouseEnter={playHoverSound}>
               <div className="skill-card-top">
                 <Database size={18} color="var(--color-sys-blue)" />
-                <span className="skill-label">Vector DBs & Storage</span>
+                <span className="skill-label">Databases & Cloud</span>
               </div>
-              <span className="skill-value">pgvector, Pinecone, ChromaDB, Qdrant, PostgreSQL/PLpgSQL, MongoDB, Firestore, SQLite</span>
-              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '90%' }} /></div>
-            </div>
-
-            <div className="skill-item-card" onMouseEnter={playHoverSound}>
-              <div className="skill-card-top">
-                <Globe size={18} color="var(--color-sys-blue)" />
-                <span className="skill-label">Cloud & Web Platforms</span>
-              </div>
-              <span className="skill-value">Next.js 14, React, Node.js, FastAPI, Vercel Edge, Tailwind</span>
-              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '92%' }} /></div>
-            </div>
-
-            <div className="skill-item-card" onMouseEnter={playHoverSound}>
-              <div className="skill-card-top">
-                <Smartphone size={18} color="var(--color-sys-blue)" />
-                <span className="skill-label">Mobile Engineering</span>
-              </div>
-              <span className="skill-value">Flutter, iOS/SwiftUI, Android, Hive, Geofencing, SQLite</span>
-              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '96%' }} /></div>
+              <span className="skill-value">PostgreSQL 16 (Psycopg/AsyncPG), Redis 7, ChromaDB, SQLite, Cloud Firestore, Firebase, Supabase, ObjectBox, AWS, Vercel</span>
+              <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '91%' }} /></div>
             </div>
 
             <div className="skill-item-card" onMouseEnter={playHoverSound}>
               <div className="skill-card-top">
                 <Cpu size={18} color="var(--color-sys-blue)" />
-                <span className="skill-label">System Arch & DevOps</span>
+                <span className="skill-label">Reliability, Observability & CI</span>
               </div>
-              <span className="skill-value">Clean Architecture, Microservices, AutoSync, Riverpod, Docker, Git, Vercel CI/CD</span>
+              <span className="skill-value">Docker Compose, GitHub Actions CI, OpenTelemetry, Sentry OTLP, Pytest, Vitest, Locust, Circuit Breakers, Offline-First Sync</span>
               <div className="skill-level-bar"><div className="skill-level-fill" style={{ width: '90%' }} /></div>
             </div>
           </div>
@@ -923,7 +931,7 @@ function Overlays({ isMobile }) {
           <div className="experience-deck" style={{ pointerEvents: 'auto' }}>
             <motion.div className="experience-card" variants={itemVariants} onMouseEnter={playHoverSound}>
               <div className="exp-card-header">
-                <h3 className="exp-title">Master of Computer Applications (MCA) — Mobile Applications</h3>
+                <h3 className="exp-title">Master's in Mobile Application Development</h3>
                 <span className="exp-badge">2022 – 2024</span>
               </div>
               <div className="exp-company">Cochin University of Science and Technology (CUSAT)</div>
@@ -934,8 +942,8 @@ function Overlays({ isMobile }) {
 
             <motion.div className="experience-card" variants={itemVariants} onMouseEnter={playHoverSound}>
               <div className="exp-card-header">
-                <h3 className="exp-title">Bachelor of Science in Computer Science</h3>
-                <span className="exp-badge">2019 – 2021</span>
+                <h3 className="exp-title">Bachelor's in Computer Science</h3>
+                <span className="exp-badge">2019 – 2022</span>
               </div>
               <div className="exp-company">University of Calicut</div>
               <p className="exp-desc">
