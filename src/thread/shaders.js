@@ -5,13 +5,33 @@ import { FIBRE, WATER_Y } from './path';
 export const U = {
   uTime: { value: 0 }, uHead: { value: 0 }, uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() },
   uTube: { value: new THREE.Color(0.1, 0.4, 1.4) }, uFlash: { value: 0 }, uBolt: { value: 0.5 }, uRip: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -99, 0)) }, uSun: { value: 0 }, uRain: { value: 1 }, uDpr: { value: 1 },
-  tNight: { value: null }, tDawn: { value: null }, tShore: { value: null }, tSmoke: { value: null }, uPointer: { value: new THREE.Vector2(-9, -9) }, uStir: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, tWaves: { value: null },
+  tNight: { value: null }, tDawn: { value: null }, tPeaks: { value: null }, tShore: { value: null }, tSmoke: { value: null }, uPointer: { value: new THREE.Vector2(-9, -9) }, uStir: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, tWaves: { value: null },
 };
 const NOISE = /* glsl */`
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`;
 // Photographed skies and a shoreline of scanned trees, graded per station.
 const SKY = /* glsl */`
-uniform vec3 uTop,uHorizon;uniform float uSun,uTime,uFlash,uBolt;uniform sampler2D tNight,tDawn,tShore;
+uniform vec3 uTop,uHorizon;uniform float uSun,uTime,uFlash,uBolt;uniform sampler2D tNight,tDawn,tShore,tPeaks;
+float vns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbms(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vns(p);p=p*2.03+5.7;a*=.5;}return s;}
+const vec3 MOON=vec3(.366,.176,-.914);
+// A low full moon behind thin cloud. Its seas are the darker patches.
+vec3 moon(vec3 c,vec3 d){
+  vec3 x=normalize(cross(vec3(0.,1.,0.),MOON)),y=cross(MOON,x);vec2 p=vec2(dot(d,x),dot(d,y))/.034;float l=length(p),up=step(0.,dot(d,MOON))*(1.-smoothstep(.1,.6,uSun));
+  float seas=smoothstep(.42,.62,fbms(p*1.25+3.1)),veil=1.-.5*smoothstep(.02,.22,dot(c,vec3(.33)));
+  vec3 face=mix(vec3(2.1,1.98,1.86),vec3(.98,.94,.98),seas*.85)*(1.-.35*l*l)*(.9+.2*fbms(p*7.));
+  c=mix(c,face*veil,smoothstep(1.,.965,l)*up*.94);
+  return c+vec3(.92,.84,.90)*up*(.22*exp(-max(l-1.,0.)*1.1)+.13*exp(-l*.24))*veil;
+}
+// Mount Fuji and the hills around it, from real elevation data seen across Lake Kawaguchi.
+// peaks.webp: r = lit surface, g = how much air lies in front, a = coverage; it spans the half circle ahead.
+vec3 hills(vec3 c,vec3 d){
+  float a=atan(d.x,-d.z);if(d.y<0.||d.y>.255)return c;
+  vec4 k=textureLod(tPeaks,vec2(a/3.14159+.5,asin(d.y)/.26),0.);float night=1.-smoothstep(.1,.7,uSun);
+  vec3 air=mix(c,uHorizon*(.5+.2*night),.5),lit=pow(k.r,2.2)*(uHorizon*(.9+.9*night)+mix(vec3(.50,.38,.30),vec3(.20,.21,.26),night));
+  float mist=clamp(k.g*.62+.5*smoothstep(.085,.015,d.y),0.,.94);
+  return mix(c,mix(lit,air,mist),k.a);
+}
 vec3 skyColor(vec3 d){
   float az=atan(d.x,-d.z)/6.28318+.5, v=1.-acos(clamp(d.y,-.06,1.))/3.14159*1.8618;
   vec3 n=textureLod(tNight,vec2(az+.10+uTime*.00025,v),0.).rgb, m=textureLod(tDawn,vec2(az+.115,v),0.).rgb;
@@ -24,11 +44,13 @@ vec3 skyColor(vec3 d){
 }
 vec3 shore(vec3 c,vec3 d){
   float az=atan(d.x,-d.z)/6.28318+.5;vec3 haze=c;
-  vec4 f=textureLod(tShore,vec2(az*11.+.37,clamp((d.y-.002)/.045,0.,1.)),2.);
-  c=mix(c,haze*.42,f.a*step(0.,d.y)*step(d.y,.046));
-  vec4 t=textureLod(tShore,vec2(az*5.,clamp((d.y-.003)/.105,0.,1.)),1.);
-  vec3 leaf=t.rgb*(haze*.30+.004);
-  c=mix(c,leaf,t.a*step(d.y,.107));
+  // shore.webp holds two rows, premultiplied: a distant forest above, the nearer groves below.
+  float night=1.-smoothstep(.1,.7,uSun);
+  vec3 light=haze*.75+uHorizon*.45+mix(vec3(.10,.07,.05),vec3(.05,.055,.075),night);
+  vec4 f=textureLod(tShore,vec2(az*8.+.37,.672+.326*clamp((d.y-.003)/.052,0.,1.)),.6);
+  c=c*(1.-f.a)+mix(f.rgb*light,haze*.62*f.a,.55+.3*smoothstep(.03,.0,d.y))*step(0.,d.y)*step(d.y,.055)+c*f.a*(1.-step(0.,d.y)*step(d.y,.055));
+  vec4 t=textureLod(tShore,vec2(az*5.,.002+.628*clamp((d.y-.003)/.118,0.,1.)),0.);t*=step(d.y,.121);
+  c=c*(1.-t.a)+mix(t.rgb*light*2.3,haze*.55*t.a,.04+.36*smoothstep(.035,.0,d.y));
   c=mix(c,haze*.10,smoothstep(.006,.003,d.y));
   float cell=floor(az*300.),r=hash(vec2(cell,3.));
   if(r>.86)c+=vec3(1.,.6,.26)*(1.-uSun)*1.6*smoothstep(.0016,.0,length(vec2((fract(az*300.)-.5)*.0209,d.y-.007-.006*hash(vec2(cell,8.)))));
@@ -60,7 +82,7 @@ export const smokeLayer = (dist, shift, alpha) => new THREE.ShaderMaterial({
 export const skyMaterial = new THREE.ShaderMaterial({
   uniforms: U, side: THREE.BackSide, depthWrite: false, depthTest: false, toneMapped: false,
   vertexShader: `varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=0.;}`,
-  fragmentShader: `varying vec3 vD;${NOISE}${SKY}void main(){vec3 d=normalize(vD);gl_FragColor=vec4(shore(skyColor(d),d),1.);}`,
+  fragmentShader: `varying vec3 vD;${NOISE}${SKY}void main(){vec3 d=normalize(vD);gl_FragColor=vec4(shore(hills(moon(skyColor(d),d),d),d),1.);}`,
 });
 
 // Used with three's Reflector, which supplies tDiffuse and textureMatrix.
@@ -185,6 +207,31 @@ export const rainMaterial = new THREE.ShaderMaterial({
   void main(){vec3 p=position;p.y-=uTime*26.;${wrap}q.y+=tip*.75;q.x+=tip*.05;
   vec4 m=viewMatrix*vec4(q,1.);float d=-m.z;vA=tip*uRain*smoothstep(1.,6.,d)*smoothstep(30.,14.,d)*step(${WATER_Y.toFixed(1)},q.y);gl_Position=projectionMatrix*m;}`,
   fragmentShader: `varying float vA;uniform vec3 uHorizon;void main(){gl_FragColor=vec4(uHorizon*.8+vec3(.10,.11,.13),vA*.5);}`,
+});
+/* Petals lying on the lake. They drift slowly, ride the ripples and slide away from the cursor. */
+export const petalMaterial = new THREE.ShaderMaterial({
+  uniforms: U, side: THREE.DoubleSide, toneMapped: false,
+  vertexShader: `attribute vec3 at,seed;uniform float uTime,uStir;uniform vec2 uPointer;uniform vec4 uRip[6];varying vec3 vN,vV;varying float vS,vT,vD;
+  mat3 rx(float t){float c=cos(t),s=sin(t);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
+  mat3 ry(float t){float c=cos(t),s=sin(t);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
+  void main(){
+    float t=uTime;vec2 b=vec2(36.,44.),p=at.xz+vec2(t*.05+sin(t*.2+seed.x*9.)*.15,t*.03);
+    p=mod(p-cameraPosition.xz+b*.5,b)-b*.5+cameraPosition.xz;
+    float lift=.012*sin(t*1.3+p.x*2.+p.y);
+    for(int i=0;i<6;i++){float a=t-uRip[i].z,l=length(p-uRip[i].xy),w=l-a*1.5;if(a<5.)lift+=.05*sin(w*8.)*exp(-w*w*2.2)*exp(-a*.95)*uRip[i].w;}
+    vec3 q=vec3(p.x,${(WATER_Y + 0.03).toFixed(3)}+lift,p.y);
+    vec4 c=projectionMatrix*viewMatrix*vec4(q,1.);vec2 o=c.xy/c.w*.5+.5-uPointer;
+    q.xz+=vec2(viewMatrix[0][0],viewMatrix[2][0])*o.x*exp(-dot(o,o)*55.)*step(0.,c.w)*uStir*c.w*.7;
+    mat3 r=ry(seed.y*6.3+sin(t*.3+seed.x*20.)*.4)*rx(-1.5708+.12*sin(t*.9+seed.z*30.)+lift*3.);
+    float s=(.10+.09*seed.z)*smoothstep(21.,15.,abs(q.z-cameraPosition.z))*smoothstep(2.4,4.,-(viewMatrix*vec4(q,1.)).z);
+    vec3 e=vec3(position.x*(.75+.4*seed.x),position.yz);q+=r*e*s;
+    vN=r*normal;vV=normalize(cameraPosition-q);vS=seed.y;vT=position.y+.5;vD=distance(q,cameraPosition);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
+  fragmentShader: `varying vec3 vN,vV;varying float vS,vT,vD;uniform vec3 uHorizon,uTop;uniform float uSun,uFlash;
+  void main(){vec3 n=normalize(vN);if(dot(n,vV)<0.)n=-n;
+    vec3 base=mix(vec3(.80,.55,.60),mix(vec3(.88,.80,.80),vec3(.92,.89,.86),vS),smoothstep(0.,.45,vT))*(.72+.28*fract(vS*17.));
+    vec3 light=(uHorizon*.75+mix(vec3(.22,.23,.27),vec3(.42,.32,.26),uSun))*(.45+.55*n.y)+uFlash*.35;
+    float wet=pow(max(0.,1.-dot(n,vV)),4.);
+    gl_FragColor=vec4(mix(base*light+uHorizon*wet*.35,uHorizon*.5,smoothstep(9.,24.,vD)*.6),1.);}`,
 });
 export const dustMaterial = new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,

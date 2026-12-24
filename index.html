@@ -8,8 +8,40 @@
     <meta name="description" content="Portfolio of Kiran Lal K — Full-Stack, Mobile & AI-Enabled Software Engineer specializing in Next.js, React, TypeScript, FastAPI, Flutter, Hybrid RAG, and multi-provider LLM orchestration." />
     
     <title>Kiran Lal K | Full-Stack, Mobile & AI Software Engineer</title>
+    <!-- Inline so it is on screen before any script or stylesheet has loaded. -->
+    <style>
+      html{background:#070b1a}
+      #loader{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:22px;color:#fbf3e4c7;font:400 15px/1.5 system-ui,sans-serif;pointer-events:none;background:radial-gradient(ellipse 70% 46% at 50% 56%,#14204a,#0000),#070b1a;transition:opacity .9s ease .35s}
+      #loader.gone{opacity:0}
+      #loader .tube{position:relative;width:min(320px,62vw);height:12px}
+      #loader .glass{position:absolute;inset:0;overflow:hidden;border-radius:3px;background:linear-gradient(#aebcff3d,#aebcff0f 35%,#aebcff08 65%,#aebcff2e);transform:translateZ(0)}
+      #loader .fill{position:absolute;inset:0;background:linear-gradient(#e4e9ff,#7f90ff 30%,#4a58d8 70%,#9aa8ff);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s cubic-bezier(.25,.6,.3,1)}
+      #loader .glint{position:absolute;inset:0;background:linear-gradient(90deg,#fff0 35%,#ffffff73 50%,#fff0 65%);animation:flow 2.4s linear infinite}
+      #loader .tube::before,#loader .tube::after{content:'';position:absolute;z-index:1;top:-3px;width:13px;height:18px;border-radius:2px;background:linear-gradient(#59607a,#1b2034 35%,#0c0f1c 70%,#2c334d)}
+      #loader .tube::before{left:-9px}
+      #loader .tube::after{right:-9px}
+      @keyframes flow{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
+      @media (prefers-reduced-motion:reduce){#loader .glint{display:none}}
+    </style>
+    <noscript><style>#loader{display:none}</style></noscript>
   </head>
   <body>
+    <div id="loader" role="status"><div class="tube"><div class="glass"><div class="fill"><div class="glint"></div></div></div></div><span>Loading</span></div>
+    <script>
+      // Fills the tube, forwards only. Until the app takes over at 0.3 it creeps, since script download can't be measured.
+      (function () {
+        var el = document.getElementById('loader'), fill = el.querySelector('.fill'), at = 0
+        var set = function (p) { if (p > at) { at = p; fill.style.transform = 'scaleX(' + p + ')' } }
+        var creep = setInterval(function () { set(at + (0.28 - at) * 0.12) }, 250)
+        window.loader = {
+          set: function (p) { clearInterval(creep); set(p) },
+          done: function () { clearInterval(creep); set(1); el.classList.add('gone'); setTimeout(function () { el.remove() }, 1500) },
+          fail: function () { clearInterval(creep); el.querySelector('span').textContent = 'This page didn’t load. Please refresh to try again.' },
+        }
+        // The build strips onerror from the script tag, so listen here.
+        addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') window.loader.fail() }, true)
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

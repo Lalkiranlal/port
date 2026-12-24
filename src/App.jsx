@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
+import { PerformanceMonitor, useProgress } from '@react-three/drei';
 import WorldScene from './thread/World';
 import { EMAIL, GITHUB, LINKEDIN, education, experience, projects, skills } from './thread/content';
 import { chapterOf, chapters, stations } from './thread/path';
+import { looks, styleOf } from './thread/looks';
 import { setRain, setSound, startOnGesture } from './thread/ambient';
 
 const Out = ({ href, children, main }) => <a className={main ? 'btn main' : 'btn'} href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
@@ -45,8 +46,12 @@ function sections({ plain, skill, setSkill, openDetail, go }) {
 }
 
 function PlainPage() {
-  return <main className="plain">{sections({ plain: true }).map(([id, body]) => <section key={id} id={id}>{body}</section>)}</main>;
+  useEffect(() => window.loader?.done(), []);
+  return <main className="plain">{sections({ plain: true }).map(([id, body]) => <section key={id} id={id} style={styleOf(id)}>{body}</section>)}</main>;
 }
+
+// Roughly how many files load before the first frame, so the tube doesn't jump ahead while the list is still growing.
+const FIRST_FILES = 12;
 
 function Journey({ onFail }) {
   const progress = useRef(0), fill = useRef(), dialog = useRef(), tags = useRef([]);
@@ -55,6 +60,14 @@ function Journey({ onFail }) {
   const maxDpr = Math.min(window.devicePixelRatio, 1.5), [dpr, setDpr] = useState(maxDpr);
   // Judge speed only after the first models have loaded, or loading stutter would lower the resolution.
   useEffect(() => { if (!ready) return undefined; const t = setTimeout(() => setSettled(true), 5000); return () => clearTimeout(t); }, [ready]);
+
+  // The loader itself lives in index.html, so it shows before this script arrives.
+  useEffect(() => {
+    if (ready) { window.loader?.done(); return undefined; }
+    const show = ({ loaded, total }) => window.loader?.set(0.3 + 0.6 * loaded / Math.max(total, FIRST_FILES));
+    show(useProgress.getState());
+    return useProgress.subscribe(show);
+  }, [ready]);
 
   useEffect(() => {
     const read = () => { const h = document.documentElement.scrollHeight - innerHeight; progress.current = h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0; if (fill.current) fill.current.style.transform = `scaleX(${progress.current})`; };
@@ -66,9 +79,12 @@ function Journey({ onFail }) {
   const toggleSound = () => { const on = !(sound && audible); setSound(on); setSoundOn(on); if (on) setAudible(true); try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch { /* private mode */ } };
   const go = useCallback((id) => scrollTo(0, stations.find((s) => s.id === id).p * (document.documentElement.scrollHeight - innerHeight)), []);
   const openDetail = (i) => { setDetail(i); dialog.current.showModal(); };
+  // Between stops the last stop's colour stays on the menu line and buttons.
+  const last = useRef('intro'); if (station) last.current = station;
+  const accent = { '--accent': looks[last.current].accent };
   const here = station && chapterOf(station);
 
-  return <div className={opened ? 'journey' : 'journey opening'}>
+  return <div className={opened ? 'journey' : 'journey opening'} style={accent}>
     <div className="stage" aria-hidden="true">
       <Canvas shadows dpr={dpr} camera={{ fov: 42, near: 0.1, far: 700 }} gl={{ antialias: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onFail)}>
@@ -82,7 +98,7 @@ function Journey({ onFail }) {
       <button className="name" data-sound aria-pressed={sound} onClick={toggleSound}>{!sound ? 'Sound off' : audible ? 'Sound on' : 'Click for sound'}</button></header>
     <main>{sections({ skill, setSkill, openDetail, go }).map(([id, body]) => {
       const on = opened && station === id;
-      return <section key={id} className={`panel ${id} ${on ? 'on' : ''}`} ref={(e) => { if (e) e.inert = !on; }}>{body}</section>;
+      return <section key={id} className={`panel ${id} ${on ? 'on' : ''}`} style={styleOf(id)} ref={(e) => { if (e) e.inert = !on; }}>{body}</section>;
     })}</main>
     <nav aria-label="Chapters"><div className="line"><i ref={fill} />
       {chapters.map((c) => <button key={c.id} style={{ left: `${stations.find((s) => s.id === c.id).p * 100}%` }} aria-current={here === c.label ? 'true' : undefined} onClick={() => go(c.id)}><span>{c.label}</span></button>)}
@@ -90,7 +106,6 @@ function Journey({ onFail }) {
     <dialog ref={dialog} aria-labelledby="detail-title" onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }}>
       {detail !== null && <div><h3 id="detail-title">{projects[detail].name}</h3><Flow p={projects[detail]} /><button className="btn" onClick={() => dialog.current.close()}>Close</button></div>}
     </dialog>
-    <div className={`veil ${ready ? 'gone' : ''}`} />
   </div>;
 }
 

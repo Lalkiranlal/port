@@ -9,6 +9,7 @@ import { END, FIBRE, WATER_Y, pathAt, route, sampleRig, stationAt } from './path
 import { U, dustMaterial, rainMaterial, skyMaterial, coolantMaterial, waterShader } from './shaders';
 import { opening, ringsOf, rnd, skin } from './kit';
 import Smoke from './Smoke';
+import Petals from './Petals';
 import { findTouch, listen, makeLampLights } from './touch';
 import { thunder } from './ambient';
 import { Finish, Scenes, Start } from './Scenes';
@@ -77,13 +78,13 @@ function Weather() {
 function Rig({ progress, onStation, onReady, onOpened }) {
   const { scene, camera, size, gl } = useThree();
   const lampA = useRef(), lampB = useRef(), lampLights = useMemo(makeLampLights, []), cool = useRef(), key = useRef(), sky = useRef();
-  const maps = useTexture(['/world/sky-night.webp', '/world/sky-dawn.webp', '/world/shore.webp', '/world/water-normals.jpg']);
+  const maps = useTexture(['/world/sky-night.webp', '/world/sky-dawn.webp', '/world/shore.webp', '/world/water-normals.jpg', '/world/peaks.webp']);
   const water = useMemo(() => {
     maps.forEach((m, i) => {
-      m.wrapS = THREE.RepeatWrapping; if (i === 3) m.wrapT = THREE.RepeatWrapping;
+      m.wrapS = i === 4 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; if (i === 3) m.wrapT = THREE.RepeatWrapping;
       m.colorSpace = i < 3 ? THREE.SRGBColorSpace : THREE.NoColorSpace; m.anisotropy = 8; m.needsUpdate = true;
     });
-    [U.tNight.value, U.tDawn.value, U.tShore.value, U.tWaves.value] = maps;
+    [U.tNight.value, U.tDawn.value, U.tShore.value, U.tWaves.value, U.tPeaks.value] = maps;
     const w = new Reflector(new THREE.PlaneGeometry(900, 700), { shader: waterShader, textureWidth: 1024, textureHeight: 640, clipBias: 0.01, multisample: 0 });
     Object.assign(w.material.uniforms, U); w.rotation.x = -Math.PI / 2; w.frustumCulled = false;
     // The view is shifted sideways to make room for text; a mirror image needs the opposite shift.
@@ -163,7 +164,7 @@ export default function WorldScene({ progress, onStation, onReady, onOpened, act
     <Suspense fallback={null}><Rig progress={progress} onStation={onStation} onReady={onReady} onOpened={onOpened} /><Tube /><Start /></Suspense>
     <Scenes activeSkill={activeSkill} tags={tags} />
     <Finish />
-    <Smoke /><Weather />
+    <Petals /><Smoke /><Weather />
     <EffectComposer multisampling={2}>
       <Bloom mipmapBlur luminanceThreshold={0.95} luminanceSmoothing={0.3} intensity={0.6} radius={0.74} />
       <ToneMapping mode={ToneMappingMode.NEUTRAL} />
