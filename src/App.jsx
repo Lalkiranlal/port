@@ -1,191 +1,109 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import Loader from './components/Loader';
-import DeveloperRoomScene from './components/DeveloperRoomScene';
-import TopHud from './components/TopHud';
-import { motion, AnimatePresence } from 'framer-motion';
-import { User, Code, Zap, BookOpen, Briefcase, Mail } from 'lucide-react';
-import { playHoverSound, playClickSound } from './utils/audioFx';
+import { PerformanceMonitor } from '@react-three/drei';
+import WorldScene from './thread/World';
+import { EMAIL, GITHUB, LINKEDIN, education, experience, projects, skills } from './thread/content';
+import { chapterOf, chapters, stations } from './thread/path';
+import { setRain, setSound, startOnGesture } from './thread/ambient';
 
-function VerticalNavigation({ isMobile }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+const Out = ({ href, children, main }) => <a className={main ? 'btn main' : 'btn'} href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 
-  const sections = [
-    { label: 'Summary', offset: 0.0, icon: <User size={isMobile ? 20 : 16} />, id: '01' },
-    { label: 'Projects', offset: 0.16, icon: <Code size={isMobile ? 20 : 16} />, id: '02' },
-    { label: 'Skills', offset: 0.48, icon: <Zap size={isMobile ? 20 : 16} />, id: '03' },
-    { label: 'Education', offset: 0.62, icon: <BookOpen size={isMobile ? 20 : 16} />, id: '04' },
-    { label: 'Experience', offset: 0.74, icon: <Briefcase size={isMobile ? 20 : 16} />, id: '05' },
-    { label: 'Contact', offset: 0.95, icon: <Mail size={isMobile ? 20 : 16} />, id: '06' }
+function CopyEmail() {
+  const [state, setState] = useState('Copy email address');
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(EMAIL); setState('Copied'); } catch { setState(EMAIL); }
+    setTimeout(() => setState('Copy email address'), 2500);
+  };
+  return <button className="btn" onClick={copy} aria-live="polite">{state}</button>;
+}
+
+const Flow = ({ p }) => <>
+  <p>{p.detail}</p>
+  <h4>How a request moves through it</h4>
+  <ol className="flow">{p.flow.map((f) => <li key={f}>{f}</li>)}</ol>
+  <p className="tags">{p.tags.join(', ')}</p>
+</>;
+
+/* Every section, used by both the 3D journey and the plain page. */
+function sections({ plain, skill, setSkill, openDetail, go }) {
+  return [
+    ['intro', <><h1>Kiran Lal K</h1><p className="lead">I build the whole path a request takes: the app in your hand, the backend behind it, and the AI in between.</p>
+      {!plain && <p className="hint">Scroll to follow one</p>}</>],
+    ['about', <><h2>Full-stack and mobile engineer</h2><p>Nearly two years in production, across multi-tenant SaaS, backend APIs, desktop tools and enterprise mobile apps. Lately, that means putting AI models inside products people rely on.</p>
+      {!plain && <div className="row"><button className="btn main" onClick={() => go('project-0')}>See the projects</button><CopyEmail /></div>}</>],
+    ...projects.map((p, i) => [`project-${i}`, <><h2>{p.name}</h2><p>{p.line}</p>{plain && <Flow p={p} />}
+      <div className="row">{p.live && <Out main href={p.live}>Open live site</Out>}{!plain && <button className="btn" onClick={() => openDetail(i)}>How it works</button>}{p.code && <Out href={p.code}>View code</Out>}</div></>]),
+    ['skills', <><h2>What it’s made of</h2>{plain
+      ? <dl>{skills.map((s) => <div key={s.name}><dt>{s.name}</dt><dd>{s.value}</dd></div>)}</dl>
+      : <><div className="row picks">{skills.map((s, i) => <button key={s.name} className="btn" aria-pressed={skill === i} onClick={() => setSkill(i)}>{s.name}</button>)}</div>
+        <p className="skill-value" aria-live="polite">{skills[skill].value}</p></>}</>],
+    ['education', <><h2>Two turns through university</h2><dl>{education.map((e) => <div key={e.title}><dt>{e.title}</dt><dd>{e.place}<br />{e.when}</dd></div>)}</dl></>],
+    ...experience.map((e, i) => [`role-${i}`, <><h2>{e.title}</h2><p className="meta">{e.place}, {e.when}</p><ul>{e.bullets.map((b) => <li key={b}>{b}</li>)}</ul></>]),
+    ['contact', <><h2>Send me one</h2><p>If you need an engineer for a data-heavy web platform or a mobile app that works offline, write to me.</p>
+      <div className="row"><a className="btn main" href={`mailto:${EMAIL}`}>Email me</a><CopyEmail /><Out href={LINKEDIN}>LinkedIn</Out><Out href={GITHUB}>GitHub</Out></div></>],
   ];
-
-  React.useEffect(() => {
-    const handleScrollUpdate = (e) => {
-      const scrollOffset = e.detail.offset;
-      let closestIdx = 0;
-      let minDiff = Infinity;
-      sections.forEach((sec, idx) => {
-        const diff = Math.abs(sec.offset - scrollOffset);
-        if (diff < minDiff) {
-          minDiff = diff;
-          closestIdx = idx;
-        }
-      });
-      setActiveIndex(closestIdx);
-    };
-    window.addEventListener('scroll-update', handleScrollUpdate);
-    return () => window.removeEventListener('scroll-update', handleScrollUpdate);
-  }, []);
-
-  const handleNav = (targetOffset, idx) => {
-    playClickSound();
-    setActiveIndex(idx);
-    window.dispatchEvent(new CustomEvent('nav-click', { detail: { offset: targetOffset } }));
-  };
-
-  const desktopStyle = {
-    position: 'fixed',
-    left: '20px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    zIndex: 100,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: '20px',
-    padding: '20px 10px',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
-    borderRadius: '50px',
-    background: 'rgba(255, 255, 255, 0.03)',
-    backdropFilter: 'blur(16px)',
-    boxShadow: '0 4px 30px rgba(0, 0, 0, 0.5)',
-    cursor: 'pointer'
-  };
-
-  const mobileStyle = {
-    position: 'fixed',
-    bottom: '20px',
-    left: '50%',
-    transform: 'translateX(-50%)',
-    zIndex: 100,
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '95vw',
-    maxWidth: '500px',
-    padding: '15px 10px',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
-    borderRadius: '50px',
-    background: 'rgba(3, 8, 20, 0.9)', 
-    backdropFilter: 'blur(16px)',
-    boxShadow: '0 4px 30px rgba(0, 0, 0, 0.8)',
-  };
-
-  return (
-    <motion.div 
-      style={isMobile ? mobileStyle : desktopStyle}
-      onMouseEnter={() => !isMobile && setIsHovered(true)}
-      onMouseLeave={() => !isMobile && setIsHovered(false)}
-    >
-      {sections.map((sec, idx) => (
-        <div 
-          key={sec.label}
-          onClick={() => handleNav(sec.offset, idx)}
-          style={{
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: isMobile ? '35px' : '20px',
-            width: isMobile ? '35px' : 'auto',
-          }}
-        >
-          {/* Framer Motion LayoutId Bubble for perfect responsiveness */}
-          {activeIndex === idx && (
-            <motion.div
-              layoutId="nav-bubble"
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              style={{
-                position: 'absolute',
-                width: isMobile ? '45px' : '30px',
-                height: isMobile ? '45px' : '30px',
-                borderRadius: '50%',
-                background: 'rgba(255, 255, 255, 0.15)',
-                boxShadow: '0 0 10px rgba(255, 255, 255, 0.1)',
-                zIndex: 0
-              }}
-            />
-          )}
-
-          {/* Section Icon */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: activeIndex === idx ? '#ffffff' : 'rgba(255, 255, 255, 0.4)',
-            zIndex: 10,
-            transition: 'color 0.3s ease'
-          }}>
-            {sec.icon}
-          </div>
-
-          {/* Expandable Text (Hidden completely on Mobile) */}
-          <AnimatePresence>
-            {!isMobile && isHovered && (
-              <motion.div
-                initial={{ opacity: 0, x: -10, filter: 'blur(4px)' }}
-                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, x: -10, filter: 'blur(4px)' }}
-                transition={{ duration: 0.2 }}
-                style={{
-                  position: 'absolute',
-                  left: '35px',
-                  whiteSpace: 'nowrap',
-                  color: '#ffffff',
-                  fontFamily: 'var(--font-heading)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '2px',
-                  fontSize: '0.9rem',
-                  textShadow: activeIndex === idx ? '0 0 10px rgba(255,255,255,0.5)' : 'none'
-                }}
-              >
-                {sec.label}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      ))}
-    </motion.div>
-  );
 }
 
-function App() {
-  const [loading, setLoading] = useState(true);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-
-  React.useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  return (
-    <>
-      {loading && <Loader onComplete={() => setLoading(false)} />}
-      <div style={{ width: '100vw', height: '100vh', background: '#020202', overflow: 'hidden', position: 'relative' }}>
-        {!loading && <TopHud isMobile={isMobile} />}
-        {!loading && <VerticalNavigation isMobile={isMobile} />}
-        <Canvas
-          camera={{ position: [0, 10, 40], fov: isMobile ? 105 : 95 }}
-          gl={{ powerPreference: "high-performance", antialias: false }} // postprocessing handles AA
-        >
-          {/* We only render the 3D scene when loading is complete so animations sync properly */}
-          {!loading && <DeveloperRoomScene isMobile={isMobile} />}
-        </Canvas>
-      </div>
-    </>
-  );
+function PlainPage() {
+  return <main className="plain">{sections({ plain: true }).map(([id, body]) => <section key={id} id={id}>{body}</section>)}</main>;
 }
 
-export default App;
+function Journey({ onFail }) {
+  const progress = useRef(0), fill = useRef(), dialog = useRef(), tags = useRef([]);
+  const [station, setStation] = useState('intro'), [ready, setReady] = useState(false), [opened, setOpened] = useState(false), [skill, setSkill] = useState(1);
+  const [sound, setSoundOn] = useState(() => { try { return localStorage.getItem('sound') !== 'off'; } catch { return true; } }), [audible, setAudible] = useState(false), [detail, setDetail] = useState(null), [settled, setSettled] = useState(false);
+  const maxDpr = Math.min(window.devicePixelRatio, 1.5), [dpr, setDpr] = useState(maxDpr);
+  // Judge speed only after the first models have loaded, or loading stutter would lower the resolution.
+  useEffect(() => { if (!ready) return undefined; const t = setTimeout(() => setSettled(true), 5000); return () => clearTimeout(t); }, [ready]);
+
+  useEffect(() => {
+    const read = () => { const h = document.documentElement.scrollHeight - innerHeight; progress.current = h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0; if (fill.current) fill.current.style.transform = `scaleX(${progress.current})`; };
+    read(); addEventListener('scroll', read, { passive: true }); addEventListener('resize', read);
+    return () => { removeEventListener('scroll', read); removeEventListener('resize', read); };
+  }, []);
+  useEffect(() => { const s = stations.find((x) => x.id === station); if (s) setRain(s.rain); }, [station, sound]);
+  useEffect(() => (sound && !audible ? startOnGesture(setAudible) : undefined), [sound, audible]);
+  const toggleSound = () => { const on = !(sound && audible); setSound(on); setSoundOn(on); if (on) setAudible(true); try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch { /* private mode */ } };
+  const go = useCallback((id) => scrollTo(0, stations.find((s) => s.id === id).p * (document.documentElement.scrollHeight - innerHeight)), []);
+  const openDetail = (i) => { setDetail(i); dialog.current.showModal(); };
+  const here = station && chapterOf(station);
+
+  return <div className={opened ? 'journey' : 'journey opening'}>
+    <div className="stage" aria-hidden="true">
+      <Canvas shadows dpr={dpr} camera={{ fov: 42, near: 0.1, far: 700 }} gl={{ antialias: false, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', onFail)}>
+        {settled && <PerformanceMonitor bounds={() => [42, 57]} flipflops={4} onDecline={() => setDpr((d) => Math.max(0.9, d - 0.25))} onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))} />}
+        <WorldScene progress={progress} onStation={setStation} onReady={() => setReady(true)} onOpened={() => setOpened(true)} activeSkill={skill} tags={tags} />
+      </Canvas>
+      <div className={`labels ${station === 'skills' ? 'on' : ''}`}>{skills.map((s, i) => <span key={s.name} ref={(e) => { tags.current[i] = e; }} className={skill === i ? 'hot' : ''}><b>{s.name}</b></span>)}</div>
+    </div>
+    <div className="spine" />
+    <header><button className="name" onClick={() => scrollTo(0, 0)}>Kiran Lal K</button>
+      <button className="name" data-sound aria-pressed={sound} onClick={toggleSound}>{!sound ? 'Sound off' : audible ? 'Sound on' : 'Click for sound'}</button></header>
+    <main>{sections({ skill, setSkill, openDetail, go }).map(([id, body]) => {
+      const on = opened && station === id;
+      return <section key={id} className={`panel ${id} ${on ? 'on' : ''}`} ref={(e) => { if (e) e.inert = !on; }}>{body}</section>;
+    })}</main>
+    <nav aria-label="Chapters"><div className="line"><i ref={fill} />
+      {chapters.map((c) => <button key={c.id} style={{ left: `${stations.find((s) => s.id === c.id).p * 100}%` }} aria-current={here === c.label ? 'true' : undefined} onClick={() => go(c.id)}><span>{c.label}</span></button>)}
+    </div></nav>
+    <dialog ref={dialog} aria-labelledby="detail-title" onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }}>
+      {detail !== null && <div><h3 id="detail-title">{projects[detail].name}</h3><Flow p={projects[detail]} /><button className="btn" onClick={() => dialog.current.close()}>Close</button></div>}
+    </dialog>
+    <div className={`veil ${ready ? 'gone' : ''}`} />
+  </div>;
+}
+
+const canRender = () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+};
+class Guard extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <PlainPage /> : this.props.children; }
+}
+export default function App() {
+  const [ok, setOk] = useState(canRender);
+  return <Guard>{ok ? <Journey onFail={() => setOk(false)} /> : <PlainPage />}</Guard>;
+}
